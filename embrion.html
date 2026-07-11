@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эмбриогенез сердца · пороки и этапы</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #183b74, #08101d 70%);
+            overflow-x: hidden;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .background {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -2;
+        }
+        .background span {
+            position: absolute;
+            display: block;
+            width: 8px;
+            height: 8px;
+            background: #4fc3ff;
+            border-radius: 50%;
+            animation: float 15s linear infinite;
+            opacity: .25;
+        }
+        @keyframes float {
+            0% { transform: translateY(110vh) scale(.2); }
+            100% { transform: translateY(-20vh) scale(1.3); }
+        }
+
+        header {
+            padding: 35px 20px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: rgba(255,255,255,0.04);
+            padding: 8px 28px;
+            border-radius: 60px;
+            border: 1px solid rgba(255,255,255,0.06);
+            backdrop-filter: blur(4px);
+        }
+
+        .hero {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 40px 20px 30px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #b0daff, #80c8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        .hero p {
+            max-width: 720px;
+            font-size: 18px;
+            line-height: 1.7;
+            opacity: .85;
+            margin-bottom: 10px;
+        }
+        .hero .sub {
+            font-size: 15px;
+            opacity: .6;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .start {
+            margin-top: 30px;
+            padding: 18px 52px;
+            font-size: 20px;
+            font-weight: 600;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #42a5ff, #0099ff);
+            color: white;
+            transition: .3s;
+            box-shadow: 0 0 30px rgba(0,150,255,.4);
+            letter-spacing: 1px;
+        }
+        .start:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 0 55px rgba(0,150,255,.7);
+        }
+        .start:active {
+            transform: scale(0.96);
+        }
+
+        .stages-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 20px 60px;
+            gap: 8px;
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .stage-card {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 32px;
+            padding: 28px 32px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.7);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            opacity: 0;
+            transform: perspective(900px) rotateX(10deg) translateY(30px) scale(0.94);
+            transform-origin: top center;
+            pointer-events: none;
+            visibility: hidden;
+            margin-top: -8px;
+            position: relative;
+        }
+        .stage-card.visible {
+            opacity: 1;
+            transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
+            pointer-events: auto;
+            visibility: visible;
+            margin-top: 20px;
+            box-shadow: 0 30px 55px -18px #000000cc, 0 0 0 1px rgba(100, 180, 255, 0.15);
+        }
+        .stage-card.visible:hover {
+            transform: perspective(900px) rotateX(2deg) scale(1.008);
+            box-shadow: 0 40px 70px -16px #000000, 0 0 0 1px rgba(130, 200, 255, 0.25);
+            transition-duration: 0.2s;
+        }
+
+        .stage-card::before {
+            content: '';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 22px;
+            background: linear-gradient(to bottom, #3f8ec9, #8bc4ff);
+            border-radius: 6px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            box-shadow: 0 0 14px #3f8ec9;
+        }
+        .stage-card.visible::before {
+            opacity: 0.5;
+        }
+
+        .stage-card .badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            background: rgba(60, 150, 255, 0.15);
+            border: 1px solid rgba(100, 180, 255, 0.25);
+            padding: 0.2rem 1.2rem;
+            border-radius: 60px;
+            color: #b3d6ff;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .stage-card h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+        .stage-card .sub-title {
+            font-size: 0.95rem;
+            color: #8bb9f0;
+            margin-bottom: 14px;
+            border-left: 3px solid #3f8ec9;
+            padding-left: 16px;
+            opacity: 0.9;
+        }
+        .stage-card p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #d6e7ff;
+            margin-bottom: 10px;
+        }
+        .stage-card .molecular {
+            background: rgba(0, 80, 160, 0.2);
+            border-radius: 18px;
+            padding: 14px 20px;
+            margin-top: 12px;
+            border: 1px solid rgba(70, 160, 255, 0.15);
+            font-size: 0.95rem;
+            color: #b5d6ff;
+        }
+        .stage-card .molecular strong {
+            color: #8fcbff;
+            font-weight: 600;
+        }
+        .stage-card .molecular i {
+            font-style: normal;
+            background: rgba(255,255,255,0.04);
+            padding: 0 8px;
+            border-radius: 12px;
+            color: #b3dfff;
+        }
+
+        /* ---- блок пороков ---- */
+        .stage-card .defects {
+            background: rgba(180, 40, 40, 0.12);
+            border-radius: 18px;
+            padding: 14px 20px;
+            margin-top: 12px;
+            border: 1px solid rgba(255, 100, 100, 0.15);
+            font-size: 0.95rem;
+            color: #ffc8c8;
+        }
+        .stage-card .defects strong {
+            color: #ff8a8a;
+            font-weight: 600;
+        }
+        .stage-card .defects ul {
+            margin: 6px 0 0 20px;
+            list-style: none;
+            padding-left: 0;
+        }
+        .stage-card .defects ul li {
+            position: relative;
+            padding-left: 18px;
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+        .stage-card .defects ul li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #ff7a7a;
+            font-weight: bold;
+        }
+
+        .stage-card .next-btn {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #2a7fc9, #1a6bb5);
+            color: white;
+            transition: all 0.25s ease;
+            letter-spacing: 0.8px;
+            box-shadow: 0 4px 16px rgba(0,80,180,0.3);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .stage-card .next-btn:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 8px 30px rgba(0,120,255,0.5);
+            background: linear-gradient(135deg, #3a8fdb, #2078c4);
+        }
+        .stage-card .next-btn:active {
+            transform: scale(0.97);
+        }
+        .stage-card .next-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        .stage-card .next-btn.final {
+            background: linear-gradient(135deg, #4a7a5a, #2a6a4a);
+            border-color: rgba(100,200,130,0.2);
+        }
+        .stage-card .next-btn.final:hover {
+            background: linear-gradient(135deg, #5a8a6a, #3a7a5a);
+            box-shadow: 0 8px 30px rgba(60,200,100,0.3);
+        }
+
+        .progress-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 30px 0 10px;
+            flex-wrap: wrap;
+        }
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.12);
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .dot.active {
+            background: #4fc3ff;
+            width: 32px;
+            box-shadow: 0 0 20px #4fc3ff80;
+            border-color: #80d4ff;
+        }
+        .dot.done {
+            background: #1f7ab0;
+        }
+
+        footer {
+            padding: 50px 20px 30px;
+            text-align: center;
+            opacity: .5;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 600px) {
+            .logo { font-size: 22px; padding: 6px 16px; }
+            .hero h1 { font-size: 32px; }
+            .start { padding: 14px 32px; font-size: 17px; }
+            .stage-card { padding: 20px 18px 16px; }
+            .stage-card h3 { font-size: 1.4rem; }
+            .stage-card .next-btn { font-size: 14px; padding: 12px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="background" id="bg"></div>
+
+<header>
+    <div class="logo">🫀 ЭМБРИОГЕНЕЗ СЕРДЦА</div>
+</header>
+
+<section class="hero">
+    <h1>Молекулярные сигналы &amp; пороки развития</h1>
+    <p>От кардиогенной мезодермы до зрелого сердца. Каждый этап сопровождается описанием,<br> ключевыми молекулярными сигналами и **возможными врожденными пороками**, возникающими при нарушении этого этапа.</p>
+    <div class="sub">Нажмите кнопку, чтобы начать · внизу каждой карточки — «Дальше»</div>
+    <button class="start" id="mainTrigger">▶ Начать эмбриогенез</button>
+</section>
+
+<div class="stages-wrapper" id="stagesContainer"></div>
+<div class="progress-indicator" id="progressDots"></div>
+
+<footer>© Интерактивный атлас · молекулярные механизмы и клиническая корреляция</footer>
+
+<script>
+    (function() {
+        // ===== ДАННЫЕ ЭТАПОВ с молекулярными сигналами и пороками =====
+        const stages = [
+            {
+                title: "1. Кардиогенная мезодерма",
+                subtitle: "Формирование сердечных полей",
+                desc: "Две симметричные области висцеральной мезодермы дают начало кардиогенным предшественникам. Клетки мигрируют в передне-срединную область и формируют первичную сердечную трубку.",
+                molecular: "🔬 <strong>Сигналы:</strong> BMP2/4 (костные морфогенетические белки) из энтодермы индуцируют <i>Nkx2.5</i> и <i>GATA4</i>. FGF8 усиливает пролиферацию. Wnt-ингибиторы (Dkk1, Crescent) необходимы для подавления мезодермальных путей. Также участвуют <strong>Nodal</strong> и <strong>Activin</strong>.",
+                defects: "⚠️ <strong>Пороки при нарушении:</strong> Аплазия сердца (отсутствие), эктопия сердца (смещение), гипоплазия миокарда. Связаны с мутациями <i>NKX2-5</i>, <i>GATA4</i>, <i>TBX5</i> (синдром Холта-Орама)."
+            },
+            {
+                title: "2. Сердечная трубка",
+                subtitle: "Слияние эндокардиальных трубок",
+                desc: "Парные эндокардиальные трубки сливаются в единую прямую трубку. Начинаются первые сокращения (≈ 22 день). Стенка состоит из эндокарда, миокарда и эпикарда.",
+                molecular: "🔬 <strong>Сигналы:</strong> <i>Mesp1</i> и <i>Isl1</i> регулируют миграцию клеток. <strong>Tbx5</strong> и <strong>Hand2</strong> определяют спецификацию камер. <strong>BMP4</strong> поддерживает экспрессию <i>Nkx2.5</i>. <strong>Wnt11</strong> участвует в поляризации.",
+                defects: "⚠️ <strong>Пороки:</strong> Дефекты слияния трубок → двойная сердечная трубка (редко), персистирующий общий желудочек. Нарушение миграции клеток → гипоплазия правого или левого желудочка."
+            },
+            {
+                title: "3. Петлеобразование (Looping)",
+                subtitle: "S-образная петля",
+                desc: "Трубка изгибается вправо, формируя S-образную петлю. Появляются зачатки желудочков и предсердий. Это критический этап для правильной асимметрии.",
+                molecular: "🔬 <strong>Ключевые сигналы:</strong> <strong>Nodal</strong> и <strong>Lefty</strong> определяют лево-правую ось. <strong>Pitx2</strong> — мастер-регулятор асимметрии. <strong>SHH</strong> (Sonic hedgehog) из хорды модулирует петлеобразование. <strong>Retinoic acid</strong> градиент влияет на передне-заднюю полярность.",
+                defects: "⚠️ <strong>Пороки:</strong> Декстрокардия (сердце справа), мезокардия (срединное положение), левокардия (крайне редко). Связаны с мутациями <i>NODAL</i>, <i>PITX2</i>, <i>ZIC3</i> (синдром гетеротаксии)."
+            },
+            {
+                title: "4. Формирование камер",
+                subtitle: "Разделение на 4 камеры",
+                desc: "Начинается разделение на правое/левое предсердие и правый/левый желудочек. Формируются межпредсердная и межжелудочковая перегородки.",
+                molecular: "🔬 <strong>Сигналы:</strong> <strong>Tbx2</strong> и <strong>Tbx3</strong> подавляют камерную дифференцировку в перегородках. <strong>BMP2</strong> и <strong>Wnt</strong> сигналы регулируют рост перегородок. <strong>FGF10</strong> стимулирует пролиферацию миокарда. <strong>Notch</strong> участвует в формировании трабекул.",
+                defects: "⚠️ <strong>Пороки:</strong> Дефект межжелудочковой перегородки (ДМЖП), дефект межпредсердной перегородки (ДМПП), общий атриовентрикулярный канал. Ассоциированы с мутациями <i>TBX2</i>, <i>TBX3</i>, <i>NKX2-5</i>."
+            },
+            {
+                title: "5. Перегородки и клапаны",
+                subtitle: "Рост перегородок, клапанный аппарат",
+                desc: "Формирование межпредсердной и межжелудочковой перегородок, атриовентрикулярных клапанов (митрального и трикуспидального) и полулунных клапанов (аортального и легочного).",
+                molecular: "🔬 <strong>Сигналы:</strong> <strong>TGF-β</strong> (BMP2, BMP4) и <strong>Notch</strong> индуцируют эндотелиально-мезенхимальный переход (EMT) для образования подушечек эндокарда. <strong>NFATc1</strong> и <strong>VEGF</strong> регулируют формирование клапанного эндотелия.",
+                defects: "⚠️ <strong>Пороки:</strong> Стеноз или атрезия клапанов (митральный, трикуспидальный, аортальный, легочный), аномалия Эпштейна (трикуспидальный клапан), недостаточность клапанов. Часто связаны с <i>NOTCH1</i>, <i>GATA4</i>."
+            },
+            {
+                title: "6. Артериальный ствол",
+                subtitle: "Разделение на аорту и легочную артерию",
+                desc: "Общий артериальный ствол разделяется на аорту и легочную артерию с помощью спиральной перегородки. Формируются дуги аорты и отходящие сосуды.",
+                molecular: "🔬 <strong>Сигналы:</strong> <strong>SHH</strong> и <strong>BMP4</strong> из нервного гребня регулируют миграцию клеток в артериальный ствол. <strong>Retinoic acid</strong> и <strong>FGF8</strong> влияют на паттернинг дуг аорты. <strong>Pax3</strong> и <strong>Foxc2</strong> — ключевые транскрипционные факторы.",
+                defects: "⚠️ <strong>Пороки:</strong> Персистирующий общий артериальный ствол (ПОАС), транспозиция магистральных сосудов (ТМС), тетрада Фалло (сочетание стеноза легочной артерии, ДМЖП, декстрапозиции аорты и гипертрофии правого желудочка). Связаны с нарушениями миграции клеток нервного гребня."
+            },
+            {
+                title: "7. Проводящая система",
+                subtitle: "Дифференцировка узлов и пучка Гиса",
+                desc: "Формирование синоатриального и атриовентрикулярного узлов, пучка Гиса и волокон Пуркинье. Координация сокращений становится стабильной.",
+                molecular: "🔬 <strong>Сигналы:</strong> <strong>Tbx3</strong> и <strong>Tbx5</strong> определяют синусовый узел. <strong>Isl1</strong> и <strong>Nkx2.5</strong> участвуют в развитии AV-узла. <strong>Wnt/β-catenin</strong> и <strong>BMP</strong> регулируют дифференцировку проводящих миоцитов.",
+                defects: "⚠️ <strong>Пороки:</strong> Врожденные блокады сердца, синдром слабости синусового узла, аритмогенная дисплазия правого желудочка. Мутации <i>SCN5A</i>, <i>HCN4</i>, <i>TBX3</i> (синдром Ульриха-Тернера?)."
+            },
+            {
+                title: "8. Зрелое сердце",
+                subtitle: "Окончательная структура и гемодинамика",
+                desc: "Формирование четырехкамерного сердца с полностью разделенными предсердиями и желудочками, клапанами и проводящей системой. Сердце готово к внутриутробной гемодинамике.",
+                molecular: "🔬 <strong>Финальные сигналы:</strong> <strong>VEGF</strong> и <strong>Angiopoietin</strong> стабилизируют коронарные сосуды. <strong>BMP10</strong> поддерживает рост трабекул. <strong>NRG1</strong> (нейрегулин) необходим для дифференцировки волокон Пуркинье. <strong>miR-1</strong> и <strong>miR-133</strong> — микроРНК, регулирующие постнатальное созревание.",
+                defects: "⚠️ <strong>Пороки:</strong> На этом этапе пороки уже сформированы, но могут проявляться постнатально: гипертрофическая кардиомиопатия, дилатационная кардиомиопатия, аневризма межжелудочковой перегородки. Часто генетически детерминированы."
+            }
+        ];
+
+        // DOM-элементы
+        const container = document.getElementById('stagesContainer');
+        const triggerBtn = document.getElementById('mainTrigger');
+        const dotsContainer = document.getElementById('progressDots');
+
+        let currentVisibleIndex = -1;
+
+        // ---- построить карточки ----
+        function buildCards() {
+            container.innerHTML = '';
+            stages.forEach((stage, idx) => {
+                const card = document.createElement('div');
+                card.className = 'stage-card';
+                card.dataset.index = idx;
+                const isLast = (idx === stages.length - 1);
+                card.innerHTML = `
+                    <div class="badge">этап ${idx+1} / ${stages.length}</div>
+                    <h3>${stage.title}</h3>
+                    <div class="sub-title">${stage.subtitle}</div>
+                    <p>${stage.desc}</p>
+                    <div class="molecular">${stage.molecular}</div>
+                    <div class="defects">
+                        <strong>${stage.defects.split(':')[0]}</strong>: ${stage.defects.split(':').slice(1).join(':')}
+                    </div>
+                    <button class="next-btn ${isLast ? 'final' : ''}" data-idx="${idx}">
+                        ${isLast ? '✅ Завершить' : '➡ Дальше'}
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+        buildCards();
+
+        // ---- индикатор точек ----
+        function updateDots(activeIdx) {
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < stages.length; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'dot';
+                if (activeIdx === -1) {
+                    // все скрыты
+                } else if (i === activeIdx) {
+                    dot.classList.add('active');
+                } else if (i < activeIdx) {
+                    dot.classList.add('done');
+                }
+                dotsContainer.appendChild(dot);
+            }
+        }
+        updateDots(-1);
+
+        // ---- показать следующий этап ----
+        function showNextStage() {
+            const nextIndex = currentVisibleIndex + 1;
+            if (nextIndex >= stages.length) {
+                triggerBtn.textContent = '✅ Все этапы показаны';
+                triggerBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => triggerBtn.style.transform = '', 150);
+                return false;
+            }
+
+            const cards = document.querySelectorAll('.stage-card');
+            const card = cards[nextIndex];
+            if (!card) return false;
+
+            card.classList.add('visible');
+            currentVisibleIndex = nextIndex;
+            updateDots(nextIndex);
+
+            setTimeout(() => {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 350);
+
+            if (nextIndex === stages.length - 1) {
+                triggerBtn.textContent = '✅ Все этапы показаны';
+            } else {
+                triggerBtn.textContent = '▶ Следующий этап';
+            }
+            return true;
+        }
+
+        // ---- обработчик "Дальше" ----
+        function handleNextClick(e) {
+            const btn = e.currentTarget;
+            const idx = parseInt(btn.dataset.idx, 10);
+            if (idx === stages.length - 1) {
+                btn.textContent = '✅ Завершено';
+                btn.disabled = true;
+                btn.classList.add('final');
+                return;
+            }
+            showNextStage();
+        }
+
+        function attachNextListeners() {
+            document.querySelectorAll('.stage-card .next-btn').forEach(btn => {
+                btn.removeEventListener('click', handleNextClick);
+                btn.addEventListener('click', handleNextClick);
+            });
+        }
+
+        // ---- главная кнопка ----
+        triggerBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            showNextStage();
+            attachNextListeners();
+        });
+
+        // ---- сброс ----
+        function resetAll() {
+            document.querySelectorAll('.stage-card').forEach(card => card.classList.remove('visible'));
+            currentVisibleIndex = -1;
+            updateDots(-1);
+            document.querySelectorAll('.stage-card .next-btn').forEach(btn => {
+                const idx = parseInt(btn.dataset.idx, 10);
+                if (idx === stages.length - 1) {
+                    btn.textContent = '✅ Завершить';
+                    btn.disabled = false;
+                } else {
+                    btn.textContent = '➡ Дальше';
+                    btn.disabled = false;
+                }
+            });
+            triggerBtn.textContent = '▶ Начать эмбриогенез';
+            triggerBtn.style.transform = '';
+        }
+
+        triggerBtn.addEventListener('dblclick', resetAll);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') resetAll();
+        });
+
+        // ---- частицы фона ----
+        const bg = document.getElementById('bg');
+        for (let i = 0; i < 120; i++) {
+            let s = document.createElement('span');
+            s.style.left = Math.random() * 100 + '%';
+            s.style.animationDuration = 10 + Math.random() * 20 + 's';
+            s.style.animationDelay = Math.random() * 10 + 's';
+            s.style.width = 2 + Math.random() * 8 + 'px';
+            s.style.height = s.style.width;
+            bg.appendChild(s);
+        }
+
+        attachNextListeners();
+        console.log('🫀 Эмбриогенез сердца — добавлены пороки развития для каждого этапа.');
+    })();
+</script>
+</body>
+</html>

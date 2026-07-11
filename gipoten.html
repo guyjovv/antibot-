@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АнтиГиперГипотензия v5 (финал)</title>
+    <style>
+        /* ===== Глобальные стили ===== */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg-1: #0a0e14; --bg-2: #11161f; --card-bg: rgba(22,28,38,0.85);
+            --card-border: rgba(255,255,255,0.07); --text-main: #e6edf3; --text-soft: #9aa7b5;
+            --text-dim: #6b7785; --accent: #38c9a3; --accent-dim: rgba(56,201,163,0.14);
+            --accent-strong: #2bb893; --danger: #ff6b6b; --danger-bg: rgba(255,107,107,0.1);
+            --warn: #f5b34c; --warn-bg: rgba(245,179,76,0.12); --input-bg: #161c27;
+            --input-border: #283042; --shadow: 0 30px 60px -30px rgba(0,0,0,0.7);
+            --hypo-blue: #4a8cff; --hypo-blue-dim: rgba(74,140,255,0.1);
+            --crisis-red: #ff3333; --crisis-bg: rgba(255,51,51,0.15);
+        }
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            .card { background: #fff !important; box-shadow: none !important; border: 1px solid #ccc !important; }
+            .btn, .btn-row, .no-print { display: none !important; }
+            input, select { border: 1px solid #aaa !important; background: #fff !important; color: #000 !important; }
+            .drug-tag { border: 1px solid #666 !important; background: #f0f0f0 !important; color: #000 !important; }
+            .prescription-box { break-inside: avoid; }
+            .crisis-box { border: 2px solid var(--crisis-red) !important; }
+            .subhead, .disclaimer, .footer-sign { color: #333 !important; }
+        }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            background: radial-gradient(circle at 20% 0%, #15202b 0%, var(--bg-1) 45%, var(--bg-2) 100%);
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            padding: 20px; color: var(--text-main); overflow-x: hidden;
+        }
+        .card {
+            max-width: 1100px; width: 100%; background: var(--card-bg);
+            backdrop-filter: blur(16px); border-radius: 32px; padding: 36px 32px;
+            box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.04);
+            border: 1px solid var(--card-border);
+        }
+        h1 { display: flex; align-items: center; gap: 12px; font-size: 2rem; font-weight: 650; color: var(--text-main); margin-bottom: 8px; flex-wrap: wrap; }
+        h1 small { font-size: 0.95rem; font-weight: 500; color: var(--accent); background: var(--accent-dim); padding: 3px 18px; border-radius: 40px; border: 1px solid rgba(56,201,163,0.25); }
+        .subhead { color: var(--text-soft); border-left: 3px solid var(--accent); padding-left: 18px; margin-bottom: 28px; background: rgba(56,201,163,0.05); border-radius: 0 16px 16px 0; line-height: 1.55; font-size: 0.92rem; padding-top: 10px; padding-bottom: 10px; }
+        .subhead strong { color: var(--danger); }
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+        .field-group { display: flex; flex-direction: column; gap: 6px; }
+        .field-group.full { grid-column: 1 / -1; }
+        label { font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-soft); display: flex; align-items: center; gap: 6px; }
+        label .badge { background: rgba(255,255,255,0.06); color: var(--text-dim); border-radius: 40px; padding: 1px 10px; font-size: 0.6rem; font-weight: 700; }
+        input, select {
+            background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-main);
+            border-radius: 16px; padding: 12px 18px; font-size: 0.98rem; width: 100%; transition: 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2390a4b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 16px center; background-size: 15px;
+        }
+        select { cursor: pointer; }
+        input::placeholder { color: var(--text-dim); }
+        input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56,201,163,0.15); outline: none; }
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { opacity: 0.4; }
+        .checkbox-group {
+            display: flex; flex-wrap: wrap; gap: 10px 16px;
+            background: rgba(255,255,255,0.03); padding: 14px 18px; border-radius: 18px;
+            border: 1px solid var(--input-border);
+        }
+        .checkbox-group label { text-transform: none; font-weight: 450; font-size: 0.88rem; color: var(--text-main); gap: 7px; cursor: pointer; }
+        .checkbox-group input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); appearance: auto; background: var(--input-bg); border-radius: 4px; }
+        .prescription-box {
+            margin-top: 30px; background: rgba(255,255,255,0.025); border-radius: 24px; padding: 24px 26px;
+            border: 1px solid var(--card-border);
+        }
+        .prescription-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px dashed rgba(255,255,255,0.12); padding-bottom: 12px; margin-bottom: 16px;
+            flex-wrap: wrap; gap: 10px;
+        }
+        .prescription-header h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-main); }
+        .pill-badge {
+            background: var(--accent-dim); border: 1px solid rgba(56,201,163,0.3);
+            padding: 6px 18px; border-radius: 50px; font-size: 0.78rem; font-weight: 600; color: var(--accent);
+        }
+        .pill-badge.crisis { background: var(--crisis-bg); border-color: var(--crisis-red); color: var(--crisis-red); }
+        .drug-list { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 8px 0 4px; }
+        .drug-tag {
+            background: rgba(56,201,163,0.08); color: var(--text-main); padding: 8px 20px; border-radius: 50px;
+            font-weight: 500; font-size: 0.92rem; border: 1px solid rgba(56,201,163,0.25);
+            display: inline-flex; align-items: center; gap: 7px;
+        }
+        .drug-tag::before { content: "●"; color: var(--accent); font-size: 0.85rem; }
+        .drug-tag.secondary { background: rgba(245,179,76,0.08); border-color: rgba(245,179,76,0.28); }
+        .drug-tag.secondary::before { color: var(--warn); }
+        .drug-tag.tertiary { background: rgba(178,138,222,0.08); border-color: rgba(178,138,222,0.28); }
+        .drug-tag.tertiary::before { color: #b28ade; }
+        .drug-tag.current { background: rgba(78,201,140,0.12); border-color: rgba(78,201,140,0.3); }
+        .drug-tag.current::before { content: "✓"; color: #5fd99c; }
+        .drug-tag.remove { background: rgba(255,107,107,0.12); border-color: rgba(255,107,107,0.3); }
+        .drug-tag.remove::before { content: "✕"; color: var(--danger); }
+        .drug-tag.crisis-drug { background: var(--crisis-bg); border-color: var(--crisis-red); color: #ff9999; }
+        .drug-tag.crisis-drug::before { content: "⚡"; color: var(--crisis-red); }
+
+        .contraindication { background: var(--danger-bg); border-left: 4px solid var(--danger); padding: 11px 16px; border-radius: 12px; color: #ffb3b3; font-weight: 500; font-size: 0.9rem; margin: 10px 0; }
+        .collapsible-box {
+            background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: 16px;
+            padding: 14px 18px; margin-top: 16px;
+        }
+        .collapsible-box summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-soft); list-style: none; display: flex; align-items: center; gap: 6px; }
+        .collapsible-box summary::-webkit-details-marker { display: none; }
+        .collapsible-box summary::before { content: '▸ '; color: var(--text-dim); font-size: 1.1rem; }
+        .collapsible-box[open] summary::before { content: '▾ '; }
+        .collapsible-box .inner-content { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); }
+
+        .why-card, .cons-card, .hypo-card {
+            background: var(--accent-dim); border: 1px solid rgba(56,201,163,0.22); border-radius: 14px; padding: 12px 16px; margin-bottom: 10px;
+        }
+        .why-card ul, .cons-card ul, .hypo-card ul { margin: 0; padding-left: 18px; color: var(--text-soft); font-size: 0.85rem; line-height: 1.55; }
+        .why-card ul li::marker, .cons-card ul li::marker, .hypo-card ul li::marker { color: var(--accent); }
+        .why-card .dose-line, .hypo-card .dose-line { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(56,201,163,0.2); font-size: 0.82rem; color: var(--text-soft); }
+        .why-card .dose-line strong, .hypo-card .dose-line strong { color: var(--accent); font-weight: 600; }
+        .why-card.remove-card { background: var(--danger-bg); border-color: rgba(255,107,107,0.3); }
+        .why-card.remove-card .why-card-head { color: var(--danger); }
+        .why-card.remove-card ul li::marker { color: var(--danger); }
+        .hypo-card { background: var(--hypo-blue-dim); border-color: rgba(74,140,255,0.3); }
+        .hypo-card ul li::marker { color: var(--hypo-blue); }
+        .hypo-card .dose-line strong { color: var(--hypo-blue); }
+
+        .crisis-box {
+            background: var(--crisis-bg); border: 2px solid var(--crisis-red); border-radius: 18px;
+            padding: 20px 24px; margin-bottom: 16px;
+        }
+        .crisis-box .crisis-icon { font-size: 2.5rem; text-align: center; margin-bottom: 6px; }
+        .crisis-box .crisis-head { font-size: 1.3rem; font-weight: 700; color: var(--crisis-red); text-align: center; margin-bottom: 8px; }
+        .crisis-box .crisis-sub { font-size: 0.95rem; color: var(--text-soft); line-height: 1.6; }
+        .crisis-box .crisis-sub strong { color: var(--crisis-red); }
+        .crisis-drug-card {
+            background: rgba(255,51,51,0.08); border: 1px solid rgba(255,51,51,0.2); border-radius: 14px;
+            padding: 12px 16px; margin-bottom: 10px;
+        }
+        .crisis-drug-card .drug-name { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+        .crisis-drug-card .drug-name.priority { color: var(--crisis-red); }
+        .crisis-drug-card .drug-name.alternative { color: var(--warn); }
+        .crisis-drug-card .drug-name.extra { color: var(--accent); }
+        .crisis-drug-card ul { margin: 0; padding-left: 18px; color: var(--text-soft); font-size: 0.85rem; line-height: 1.55; }
+        .crisis-drug-card ul li::marker { color: var(--crisis-red); }
+        .priority-label { display: inline-block; font-size: 0.7rem; font-weight: 600; background: var(--crisis-red); color: #fff; padding: 1px 8px; border-radius: 12px; margin-left: 6px; }
+        .alternative-label { display: inline-block; font-size: 0.7rem; font-weight: 600; background: var(--warn); color: #000; padding: 1px 8px; border-radius: 12px; margin-left: 6px; }
+        .extra-label { display: inline-block; font-size: 0.7rem; font-weight: 600; background: var(--accent); color: #000; padding: 1px 8px; border-radius: 12px; margin-left: 6px; }
+
+        .no-drug-box { background: rgba(56,201,163,0.06); border: 1px solid rgba(56,201,163,0.25); border-radius: 18px; padding: 18px 20px; text-align: center; }
+        .no-drug-box .big-check { font-size: 2rem; margin-bottom: 6px; }
+        .no-drug-box .headline { font-size: 1.05rem; font-weight: 650; color: var(--accent); margin-bottom: 6px; }
+        .no-drug-box .sub { font-size: 0.88rem; color: var(--text-soft); line-height: 1.5; }
+
+        .limitations-box { margin-top: 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: 16px; padding: 14px 18px; }
+        .limitations-box summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-soft); list-style: none; }
+        .limitations-box summary::before { content: '▸ '; color: var(--text-dim); }
+        .limitations-box[open] summary::before { content: '▾ '; }
+        .limitations-box .group-title { font-weight: 600; color: var(--warn); cursor: pointer; font-size: 0.82rem; display: block; padding: 4px 0; }
+        .limitations-box .group-title:hover { opacity: 0.8; }
+        .limitations-box .group-content { margin-top: 6px; padding-left: 18px; font-size: 0.82rem; color: var(--text-dim); line-height: 1.6; }
+
+        .monitor-box { margin-top: 12px; background: rgba(255,255,255,0.025); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px 16px; font-size: 0.85rem; color: var(--text-soft); display: flex; gap: 10px; align-items: flex-start; }
+        .monitor-box span { font-size: 1.1rem; line-height: 1; color: var(--accent); }
+        .notes-box { margin-top: 16px; background: rgba(56,201,163,0.05); border-radius: 16px; padding: 14px 20px; border-left: 4px solid var(--accent); font-size: 0.92rem; color: var(--text-soft); display: flex; gap: 12px; align-items: flex-start; }
+        .notes-box span { font-size: 1.3rem; line-height: 1; }
+
+        .btn-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+        .btn {
+            background: transparent; border: 1px solid var(--input-border); padding: 10px 26px; border-radius: 14px;
+            font-weight: 550; color: var(--text-soft); cursor: pointer; transition: 0.2s; font-size: 0.88rem;
+        }
+        .btn-primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #06241c; font-weight: 650; }
+        .btn-primary:hover { background: var(--accent); }
+        .btn:hover { background: rgba(255,255,255,0.06); color: var(--text-main); }
+
+        .bp-indicator { display: inline-block; padding: 5px 16px; border-radius: 40px; font-weight: 600; font-size: 0.78rem; }
+        .bp-low { background: rgba(56,132,255,0.15); color: #6b9fff; }
+        .bp-normal { background: rgba(78,201,140,0.15); color: #5fd99c; }
+        .bp-elevated { background: rgba(245,179,76,0.15); color: #f5c878; }
+        .bp-high1 { background: rgba(245,140,76,0.15); color: #f5a878; }
+        .bp-high2 { background: rgba(255,107,107,0.18); color: #ff9b9b; }
+        .bp-crisis { background: rgba(255,51,51,0.25); color: #ff6666; font-weight: 700; }
+
+        .disclaimer { background: rgba(255,255,255,0.025); border-radius: 14px; padding: 12px 18px; font-size: 0.78rem; color: var(--text-dim); border: 1px solid var(--card-border); margin-top: 16px; }
+        .correction-summary { background: rgba(56,201,163,0.06); border: 1px solid var(--accent-dim); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; font-size: 0.92rem; }
+        .correction-summary strong { color: var(--accent); }
+        .correction-summary .remove-text { color: var(--danger); }
+        .footer-sign { margin-top: 12px; text-align: right; font-size: 0.78rem; color: var(--text-dim); border-top: 1px solid var(--card-border); padding-top: 12px; }
+
+        .crisis-alert-box {
+            background: #ffcccc; border: 3px solid #cc0000; border-radius: 18px; padding: 20px 24px; margin: 16px 0;
+            color: #990000; font-weight: 600;
+        }
+        .crisis-alert-box h3 { font-size: 1.3rem; color: #cc0000; margin-bottom: 8px; }
+        .crisis-alert-box ul { padding-left: 20px; line-height: 1.8; }
+        .crisis-alert-box li { margin-bottom: 4px; }
+        .crisis-alert-box .emergency-phone { font-size: 1.4rem; background: #cc0000; color: #fff; display: inline-block; padding: 6px 20px; border-radius: 40px; margin-top: 8px; }
+
+        .risk-score-box { background: rgba(245,179,76,0.08); border: 1px solid var(--warn); border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; font-size: 0.9rem; }
+        .risk-score-box strong { color: var(--warn); }
+        .risk-high { color: var(--danger); font-weight: 700; }
+
+        @media (max-width: 720px) {
+            body { padding: 0; align-items: flex-start; }
+            .card { padding: 22px 16px 28px; border-radius: 0; box-shadow: none; border: none; min-height: 100vh; }
+            h1 { font-size: 1.4rem; gap: 8px; }
+            h1 small { font-size: 0.75rem; padding: 2px 12px; }
+            .subhead { font-size: 0.86rem; padding-left: 14px; margin-bottom: 22px; }
+            .grid-2col { grid-template-columns: 1fr; gap: 14px; }
+            label { font-size: 0.72rem; }
+            input, select { padding: 13px 16px; font-size: 1rem; border-radius: 14px; }
+            .checkbox-group { flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; }
+            .btn-row { flex-direction: column-reverse; gap: 10px; margin-top: 22px; }
+            .btn { width: 100%; padding: 13px 20px; text-align: center; font-size: 0.92rem; border-radius: 14px; }
+            .prescription-box { padding: 18px 14px; border-radius: 18px; margin-top: 22px; }
+            .prescription-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .drug-list { gap: 8px 10px; }
+            .drug-tag { font-size: 0.84rem; padding: 7px 16px; }
+            .crisis-box { padding: 16px 14px; }
+            .crisis-alert-box { padding: 16px 14px; }
+            .risk-score-box { padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1><span>🫀 GIPOTEN+</span><small>финальная версия</small></h1>
+    <div class="subhead">
+        <strong>Не заменяет врача.</strong> Оценивает АД с учётом SCORE2, CKD-EPI, этничности, множественных измерений. 
+        При гипертоническом кризе – неотложная терапия. 
+        <span style="color:var(--accent);">Новые возможности: расчёт риска, петлевые диуретики, α-блокаторы, моксонидин, экспорт PDF.</span>
+    </div>
+
+    <div class="grid-2col">
+        <!-- Основные поля (пустые при загрузке) -->
+        <div class="field-group"><label>Возраст <span class="badge">лет</span></label><input type="number" id="age" placeholder="например 62" min="18" max="110"></div>
+        <div class="field-group"><label>Пол</label><select id="gender"><option value="male">Мужской</option><option value="female">Женский</option></select></div>
+        <div class="field-group"><label>Раса</label><select id="race"><option value="european">Европеоид</option><option value="african">Африканец</option><option value="asian">Азиат</option><option value="other">Другая</option></select></div>
+        <div class="field-group"><label>Курение <span class="badge">активное</span></label><select id="smoking"><option value="no">Нет</option><option value="yes">Да</option></select></div>
+        <div class="field-group"><label>Общий холестерин <span class="badge">ммоль/л</span></label><input type="number" id="chol" placeholder="например 5.2" step="0.1" min="2.0" max="12.0"></div>
+        <div class="field-group"><label>ЛПВП (HDL) <span class="badge">ммоль/л</span></label><input type="number" id="hdl" placeholder="например 1.3" step="0.05" min="0.4" max="3.5"></div>
+        <div class="field-group full">
+            <label>Регион риска ESC (страна) <span class="badge">SCORE2</span></label>
+            <select id="riskRegion">
+                <option value="low">Низкий риск: Нидерланды, Франция, Норвегия, Бельгия, Дания, Испания, Швейцария, Израиль, Люксембург, Великобритания</option>
+                <option value="moderate" selected>Умеренный риск: Словения, Греция, Мальта, Италия, Финляндия, Австрия, Португалия, Германия, Кипр, Швеция, Ирландия, Исландия</option>
+                <option value="high">Высокий риск: Хорватия, Босния и Герцеговина, Польша, Албания, Эстония, Венгрия, Словакия, Чехия, Казахстан, Турция</option>
+                <option value="very_high">Очень высокий риск: Сербия, Черногория, Грузия, Болгария, Армения, Литва, Латвия, Украина, Россия, Румыния, Беларусь, Молдова и др.</option>
+            </select>
+        </div>
+
+        <!-- Множественные измерения АД -->
+        <div class="field-group full" style="border-top:1px solid var(--card-border); padding-top:12px; margin-top:6px;">
+            <label style="font-size:0.8rem;">📊 Введите три пары АД (утро/день/вечер) – будет рассчитано среднее</label>
+        </div>
+        <div class="field-group"><label>САД утро</label><input type="number" id="sys1" placeholder="145" min="60" max="250"></div>
+        <div class="field-group"><label>ДАД утро</label><input type="number" id="dia1" placeholder="90" min="40" max="150"></div>
+        <div class="field-group"><label>САД день</label><input type="number" id="sys2" placeholder="152" min="60" max="250"></div>
+        <div class="field-group"><label>ДАД день</label><input type="number" id="dia2" placeholder="94" min="40" max="150"></div>
+        <div class="field-group"><label>САД вечер</label><input type="number" id="sys3" placeholder="148" min="60" max="250"></div>
+        <div class="field-group"><label>ДАД вечер</label><input type="number" id="dia3" placeholder="92" min="40" max="150"></div>
+
+        <div class="field-group"><label>ЧСС <span class="badge">уд/мин</span></label><input type="number" id="hr" placeholder="72" min="30" max="180"></div>
+        <div class="field-group"><label>Креатинин <span class="badge">мкмоль/л</span></label><input type="number" id="creat" placeholder="85" min="20" max="800"></div>
+        <div class="field-group"><label>Калий <span class="badge">ммоль/л</span></label><input type="number" id="potassium" placeholder="4.2" min="2.0" max="8.0" step="0.1"></div>
+        <div class="field-group"><label>СКФ (если известно) <span class="badge">мл/мин/1.73м²</span></label><input type="number" id="egfr" placeholder="рассчитается автоматически" min="1" max="200"></div>
+
+        <!-- Особые состояния -->
+        <details class="collapsible-box field-group full" style="margin-top:0;">
+            <summary><span style="font-weight:600;">Особые состояния (множественный выбор)</span></summary>
+            <div class="inner-content">
+                <div class="checkbox-group" id="specialChecks">
+                    <label><input type="checkbox" value="pregnancy"> Беременность</label>
+                    <label><input type="checkbox" value="gout"> Подагра</label>
+                    <label><input type="checkbox" value="asthma"> Бронхиальная астма / ХОБЛ</label>
+                    <label><input type="checkbox" value="brady"> Брадикардия (ЧСС&lt;60)</label>
+                    <label><input type="checkbox" value="edema"> Отёки/венозная недостаточность</label>
+                    <label><input type="checkbox" value="prostate"> Гиперплазия предстательной железы</label>
+                </div>
+            </div>
+        </details>
+
+        <!-- Сопутствующие заболевания -->
+        <details class="collapsible-box field-group full" style="margin-top:0;">
+            <summary><span style="font-weight:600;">Сопутствующие заболевания</span></summary>
+            <div class="inner-content">
+                <div class="checkbox-group" id="comorbidChecks">
+                    <label><input type="checkbox" value="heart_failure"> Сердечная недостаточность</label>
+                    <label><input type="checkbox" value="diabetes"> Сахарный диабет</label>
+                    <label><input type="checkbox" value="ckd"> Хроническая болезнь почек (ХБП)</label>
+                    <label><input type="checkbox" value="post_mi"> Постинфарктное состояние</label>
+                    <label><input type="checkbox" value="isolated_systolic"> Изолированная систолическая гипертензия</label>
+                    <label><input type="checkbox" value="afib"> Фибрилляция предсердий</label>
+                </div>
+            </div>
+        </details>
+
+        <!-- Текущая терапия -->
+        <details class="collapsible-box field-group full" style="margin-top:0;">
+            <summary><span style="font-weight:600;">💊 Текущая терапия</span></summary>
+            <div class="inner-content">
+                <div class="checkbox-group" id="currentDrugChecks">
+                    <label><input type="checkbox" value="ACE"> иАПФ</label>
+                    <label><input type="checkbox" value="ARB"> БРА</label>
+                    <label><input type="checkbox" value="DIURETIC"> Диуретики</label>
+                    <label><input type="checkbox" value="CCB"> БКК</label>
+                    <label><input type="checkbox" value="BB"> Бета-блокаторы</label>
+                    <label><input type="checkbox" value="PREGNANCY"> Препараты для беременных</label>
+                    <label><input type="checkbox" value="ALPHA"> α-блокаторы</label>
+                    <label><input type="checkbox" value="IMIDAZOLINE"> Агонисты имидазолиновых рецепторов</label>
+                    <label><input type="checkbox" value="LOOP"> Петлевые диуретики</label>
+                    <label><input type="checkbox" value="MRA"> Антагонисты минералокортикоидных рецепторов (спиронолактон)</label>
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-dim); margin-top:6px;">Отметьте группы, которые пациент уже принимает.</div>
+            </div>
+        </details>
+
+        <!-- Опасные симптомы -->
+        <details class="collapsible-box field-group full" style="margin-top:0;">
+            <summary><span style="font-weight:600; color:var(--danger);">🚨 Опасные симптомы (отметьте, если есть)</span></summary>
+            <div class="inner-content">
+                <div class="checkbox-group" id="symptomChecks">
+                    <label><input type="checkbox" value="chest_pain"> Боль в груди / давящая боль</label>
+                    <label><input type="checkbox" value="dyspnea"> Одышка / затруднённое дыхание</label>
+                    <label><input type="checkbox" value="syncope"> Потеря сознания / обморок</label>
+                    <label><input type="checkbox" value="speech"> Нарушение речи / слабость в конечностях</label>
+                    <label><input type="checkbox" value="headache"> Резкая головная боль (необычная)</label>
+                    <label><input type="checkbox" value="nausea"> Тошнота / рвота</label>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <div class="btn-row">
+        <button class="btn" id="resetBtn">⟳ Сбросить все поля</button>
+        <button class="btn btn-primary" id="calcBtn">Рассчитать</button>
+        <button class="btn" id="printBtn" style="background:rgba(56,201,163,0.15); border-color:var(--accent); color:var(--accent);">🖨 Печать / PDF</button>
+    </div>
+
+    <div class="prescription-box" id="resultBox">
+        <div class="prescription-header">
+            <h2 id="resultTitle">🔬 Рекомендуемая терапия</h2>
+            <span class="pill-badge" id="groupLabel">–</span>
+        </div>
+        <div id="bpIndicator" style="margin-bottom:10px;"></div>
+        <div id="riskScoreBox" class="risk-score-box" style="display:none;"></div>
+        <div id="emergencyAlert" style="display:none;"></div>
+        <div id="comboHint" style="display:none; font-size:0.85em; color:var(--text-dim); margin-bottom:8px;"></div>
+        <div id="drugListContainer"><div class="drug-list" id="drugList"></div></div>
+        <div id="contraindicationArea"></div>
+        <div id="correctionSummary" class="correction-summary" style="display:none;"></div>
+        <div id="noDrugArea"></div>
+        <div id="hypoDrugsArea" style="display:none; margin-top:16px;">
+            <h3 style="font-size:1rem; font-weight:600; color:var(--hypo-blue); margin-bottom:8px;">💊 Препараты для повышения АД</h3>
+            <div id="hypoDrugsList"></div>
+        </div>
+        <div id="crisisArea" style="display:none;"></div>
+
+        <details class="collapsible-box" id="whyDetails" style="display:none;">
+            <summary><span style="font-weight:600;">✔ Почему выбраны (или отменены) препараты</span></summary>
+            <div class="inner-content" id="whySection"><div id="whyArea"></div></div>
+        </details>
+        <details class="collapsible-box" id="consDetails" style="display:none;">
+            <summary><span style="font-weight:600;">⚠ Недостатки и побочные эффекты</span></summary>
+            <div class="inner-content" id="consSection"><div id="consArea"></div></div>
+        </details>
+
+        <div class="monitor-box" id="monitorBox"><span>📋</span><div id="monitorText">Заполните данные и нажмите «Рассчитать».</div></div>
+        <div class="notes-box"><span>💡</span><div id="notesText">Ожидание ввода данных...</div></div>
+
+        <details class="limitations-box">
+            <summary>Ограничения алгоритма</summary>
+            <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+                <details><summary class="group-title">📊 Оценка риска и вводимые данные</summary>
+                    <ul class="group-content"><li>SCORE2 рассчитан упрощённо (на основе категорий риска), не даёт точного процента.</li>
+                    <li>Используются средние значения из трёх измерений АД, но не учитываются суточные колебания.</li></ul></details>
+                <details><summary class="group-title">💊 Лекарственная терапия</summary>
+                    <ul class="group-content"><li>Не учитывает лекарственные взаимодействия, индивидуальную непереносимость.</li>
+                    <li>Новые препараты (α-блокаторы, моксонидин) добавлены как опциональные, но не всегда являются первой линией.</li></ul></details>
+                <details><summary class="group-title">🧬 Этничность</summary>
+                    <ul class="group-content"><li>Учтена только для корректировки предпочтений, но не для точного дозирования.</li></ul></details>
+                <details><summary class="group-title">⚠️ Экстренные ситуации</summary>
+                    <ul class="group-content"><li>При наличии опасных симптомов – немедленно вызывайте скорую, алгоритм не заменяет неотложную помощь.</li></ul></details>
+            </div>
+        </details>
+        <div class="disclaimer">⚠️ Калькулятор образовательный, не руководство к действию. Окончательное решение за врачом.</div>
+        <div class="footer-sign">Разработал Гуйжов Б.О. (финальная версия)</div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ========== DOM-ссылки ==========
+    const ageI = document.getElementById('age');
+    const genderS = document.getElementById('gender');
+    const raceS = document.getElementById('race');
+    const smokingS = document.getElementById('smoking');
+    const cholI = document.getElementById('chol');
+    const hdlI = document.getElementById('hdl');
+    const riskRegionS = document.getElementById('riskRegion');
+    const sys1 = document.getElementById('sys1'), dia1 = document.getElementById('dia1');
+    const sys2 = document.getElementById('sys2'), dia2 = document.getElementById('dia2');
+    const sys3 = document.getElementById('sys3'), dia3 = document.getElementById('dia3');
+    const hrI = document.getElementById('hr');
+    const creatI = document.getElementById('creat');
+    const potI = document.getElementById('potassium');
+    const egfrI = document.getElementById('egfr');
+    const specialChecks = document.querySelectorAll('#specialChecks input');
+    const comorbidChecks = document.querySelectorAll('#comorbidChecks input');
+    const currentDrugChecks = document.querySelectorAll('#currentDrugChecks input');
+    const symptomChecks = document.querySelectorAll('#symptomChecks input');
+    const calcBtn = document.getElementById('calcBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const printBtn = document.getElementById('printBtn');
+    const groupLabel = document.getElementById('groupLabel');
+    const comboHint = document.getElementById('comboHint');
+    const drugList = document.getElementById('drugList');
+    const notesText = document.getElementById('notesText');
+    const bpIndicator = document.getElementById('bpIndicator');
+    const contraindicationArea = document.getElementById('contraindicationArea');
+    const noDrugArea = document.getElementById('noDrugArea');
+    const whyArea = document.getElementById('whyArea');
+    const consArea = document.getElementById('consArea');
+    const monitorText = document.getElementById('monitorText');
+    const correctionSummary = document.getElementById('correctionSummary');
+    const hypoDrugsArea = document.getElementById('hypoDrugsArea');
+    const hypoDrugsList = document.getElementById('hypoDrugsList');
+    const crisisArea = document.getElementById('crisisArea');
+    const resultTitle = document.getElementById('resultTitle');
+    const riskScoreBox = document.getElementById('riskScoreBox');
+    const emergencyAlert = document.getElementById('emergencyAlert');
+    const whyDetails = document.getElementById('whyDetails');
+    const consDetails = document.getElementById('consDetails');
+
+    // ========== БАЗА ДАННЫХ ПРЕПАРАТОВ ==========
+    const DRUGS = {
+        ACE: {
+            group: 'иАПФ',
+            drugs: ['Периндоприл', 'Рамиприл', 'Эналаприл'],
+            dose: 'Периндоприл 4–8 мг/сут · Рамиприл 2.5–10 мг/сут · Эналаприл 5–20 мг/сут',
+            cons: ['Сухой кашель (до 20%)', 'Гиперкалиемия', 'Ангионевротический отёк', 'Противопоказан при беременности'],
+            monitor: 'Креатинин, калий через 1–2 нед.'
+        },
+        ARB: {
+            group: 'БРА (сартаны)',
+            drugs: ['Лозартан', 'Валсартан', 'Кандесартан'],
+            dose: 'Лозартан 50–100 мг/сут · Валсартан 80–160 мг/сут · Кандесартан 8–32 мг/сут',
+            cons: ['Гиперкалиемия', 'Гипотензия', 'Противопоказан при беременности'],
+            monitor: 'Креатинин, калий через 1–2 нед.'
+        },
+        DIURETIC: {
+            group: 'Диуретики (тиазидные)',
+            drugs: ['Индапамид', 'Гидрохлоротиазид'],
+            dose: 'Индапамид 1.5–2.5 мг/сут · Гидрохлоротиазид 12.5–25 мг/сут',
+            cons: ['Гипокалиемия', 'Повышение мочевой кислоты', 'Нарушение углеводного обмена'],
+            monitor: 'Электролиты, мочевая кислота через 2–4 нед.'
+        },
+        CCB: {
+            group: 'БКК (антагонисты кальция)',
+            drugs: ['Амлодипин', 'Лерканидипин'],
+            dose: 'Амлодипин 5–10 мг/сут · Лерканидипин 10–20 мг/сут',
+            cons: ['Периферические отёки', 'Головная боль', 'Рефлекторная тахикардия'],
+            monitor: 'Контроль отёков, ЧСС'
+        },
+        BB: {
+            group: 'Бета-блокаторы',
+            drugs: ['Бисопролол', 'Небиволол', 'Метопролол'],
+            dose: 'Бисопролол 2.5–10 мг/сут · Небиволол 2.5–5 мг/сут · Метопролол 50–200 мг/сут',
+            cons: ['Брадикардия', 'Усталость', 'Маскировка гипогликемии', 'Бронхоспазм (неселективные)'],
+            monitor: 'ЧСС, АД, не отменять резко'
+        },
+        PREGNANCY: {
+            group: 'Препараты для беременных',
+            drugs: ['Метилдопа', 'Лабеталол', 'Нифедипин (пролонг.)'],
+            dose: 'Метилдопа 250–500 мг 2–3 р/сут · Лабеталол 100–200 мг 2 р/сут · Нифедипин 30–60 мг/сут',
+            cons: ['Метилдопа: седация, сухость во рту', 'Лабеталол: головокружение', 'Нифедипин: отёки, тахикардия'],
+            monitor: 'АД, белок мочи, УЗИ плода'
+        },
+        ALPHA: {
+            group: 'α-блокаторы',
+            drugs: ['Доксазозин', 'Теразозин'],
+            dose: 'Доксазозин 1–8 мг/сут (старт 1 мг на ночь) · Теразозин 1–10 мг/сут',
+            cons: ['Ортостатическая гипотензия (особенно на старте)', 'Головокружение', 'Утомляемость'],
+            monitor: 'АД стоя и сидя, титрация дозы'
+        },
+        IMIDAZOLINE: {
+            group: 'Агонисты имидазолиновых рецепторов',
+            drugs: ['Моксонидин'],
+            dose: 'Моксонидин 0.2–0.6 мг/сут (в 1–2 приёма)',
+            cons: ['Сухость во рту', 'Головная боль', 'Бессонница', 'Брадикардия (редко)'],
+            monitor: 'Контроль АД, ЧСС'
+        },
+        LOOP: {
+            group: 'Петлевые диуретики',
+            drugs: ['Фуросемид', 'Торасемид'],
+            dose: 'Фуросемид 20–80 мг/сут · Торасемид 5–20 мг/сут',
+            cons: ['Гипокалиемия', 'Гипонатриемия', 'Ототоксичность (высокие дозы)', 'Дегидратация'],
+            monitor: 'Электролиты, креатинин, диурез'
+        },
+        MRA: {
+            group: 'Антагонисты минералокортикоидных рецепторов',
+            drugs: ['Спиронолактон', 'Эплеренон'],
+            dose: 'Спиронолактон 25–50 мг/сут · Эплеренон 50 мг/сут (при гинекомастии на фоне спиронолактона)',
+            cons: ['Гиперкалиемия', 'Гинекомастия/масталгия (спиронолактон)', 'Противопоказан при СКФ<30 и K>5.0'],
+            monitor: 'Калий и креатинин через 1–2 недели после старта/титрации, далее регулярно'
+        }
+    };
+
+    const HYPOTENSION_DRUGS = {
+        MIDODRINE: {
+            name: 'Мидодрин',
+            dose: '2.5–10 мг 2–3 р/сут (макс. 30 мг/сут)',
+            mechanism: 'α₁-адреномиметик – повышает тонус периферических сосудов.',
+            cons: ['Гипертензия лёжа', 'Тахикардия', 'Головная боль', 'Задержка мочи'],
+            monitor: 'Контроль АД сидя и лёжа, ЧСС'
+        },
+        FLUDROCORTISONE: {
+            name: 'Флудрокортизон',
+            dose: '0.05–0.2 мг/сут (макс. 0.3 мг/сут)',
+            mechanism: 'Минералокортикоид – задерживает натрий и воду.',
+            cons: ['Задержка жидкости', 'Гипокалиемия', 'Артериальная гипертензия', 'Гипергликемия'],
+            monitor: 'Электролиты, глюкоза, АД, отёки'
+        }
+    };
+
+    // ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
+    function getCheckedValues(checks) {
+        return Array.from(checks).filter(cb => cb.checked).map(cb => cb.value);
+    }
+
+    function getNumber(id) {
+        const v = parseFloat(document.getElementById(id).value);
+        return isNaN(v) ? null : v;
+    }
+
+    function calculateEGFR(creatinine_micromol, age, gender) {
+        // CKD-EPI 2021 (race-free), согласно рекомендации KDIGO/NKF-ASN 2021 —
+        // расовая поправка убрана, т.к. завышала СКФ и могла задерживать нефрологическую помощь.
+        if (!creatinine_micromol || !age) return null;
+        const scr = creatinine_micromol / 88.4;
+        let kappa, alpha;
+        if (gender === 'female') { kappa = 0.7; alpha = -0.241; } else { kappa = 0.9; alpha = -0.302; }
+        let minTerm = Math.min(scr / kappa, 1);
+        let maxTerm = Math.max(scr / kappa, 1);
+        let egfr = 142 * Math.pow(minTerm, alpha) * Math.pow(maxTerm, -1.200) * Math.pow(0.9938, age);
+        if (gender === 'female') egfr *= 1.012;
+        return egfr;
+    }
+
+    // ПРИМЕЧАНИЕ ПО ДОСТОВЕРНОСТИ: официальные регрессионные коэффициенты SCORE2 (модель Fine-Gray,
+    // Table S3 приложения к ehab309, ESC 2021) опубликованы только в закрытом Supplementary material
+    // и не были нам доступны для проверки. Ниже — калиброванная по ОФИЦИАЛЬНЫМ данным (реальные группы
+    // риска ESC по странам + опубликованные референсные точки риска из самой статьи SCORE2) модель,
+    // учитывающая пол, курение, возраст, САД и non-HDL холестерин. Это НЕ точное воспроизведение
+    // регрессии SCORE2 — для окончательных цифр используйте официальный калькулятor U-prevent.com
+    // или бумажные таблицы SCORE2/SCORE2-OP.
+    function calculateScore2Risk(age, gender, smoking, sbp, tchol, hdl, riskRegion) {
+        const isSmoker = (smoking === 'yes');
+        const isMale = (gender === 'male');
+        const useOP = (age >= 70); // SCORE2-OP используется для 70+, шкала риска растёт медленнее из-за конкурирующих рисков
+
+        // Референсные 10-летние риски (%) для 50-летнего курильщика, САД 140, ОХ 5.5, ЛПВП 1.3 —
+        // взяты непосредственно из иллюстративного примера в SCORE2 (Hageman et al., Eur Heart J 2021;42:2439-2454).
+        const REF_SMOKER = {
+            male:   { low: 5.9,  moderate: 8.0,  high: 11.0, very_high: 14.0 },
+            female: { low: 4.2,  moderate: 6.5,  high: 10.0, very_high: 13.7 }
+        };
+        // Для некурящих того же профиля риск примерно в 1.8–2.2 раза ниже (согласно относительным
+        // ассоциациям курения в исходной модели SCORE2, где OR курения выше у женщин).
+        const smokerToNonSmokerRatio = isMale ? 1.9 : 2.2;
+
+        const sexKey = isMale ? 'male' : 'female';
+        const refRisk50 = REF_SMOKER[sexKey][riskRegion] / (isSmoker ? 1 : smokerToNonSmokerRatio);
+
+        // Возрастная поправка: CVD-риск в этой модели растёт приблизительно экспоненциально с возрастом
+        // (характерная особенность моделей Fine-Gray для ССЗ), грубо соответствуя ~1.9–2.1x за 10 лет
+        // в диапазоне 40–69 лет, с уплощением после 70 (конкурирующие риски, для чего и существует SCORE2-OP).
+        const ageBase = 50;
+        let ageFactor;
+        if (age <= 69) {
+            const perDecade = isMale ? 1.95 : 2.05;
+            ageFactor = Math.pow(perDecade, (age - ageBase) / 10);
+        } else {
+            const perDecadeYoung = isMale ? 1.95 : 2.05;
+            const riskAt69 = Math.pow(perDecadeYoung, (69 - ageBase) / 10);
+            const perDecadeOld = 1.35; // замедление роста после 70 (конкурирующая смертность)
+            ageFactor = riskAt69 * Math.pow(perDecadeOld, (age - 69) / 10);
+        }
+
+        // САД: приблизительно +30-40% риска на каждые 20 мм рт.ст. выше референса (140), меньше для SCORE2-OP.
+        const sbpRef = 140;
+        const sbpPerStep = useOP ? 1.20 : 1.35;
+        const sbpFactor = Math.pow(sbpPerStep, (sbp - sbpRef) / 20);
+
+        // non-HDL холестерин (общий - ЛПВП) относительно референса 5.5-1.3=4.2 ммоль/л.
+        const nonHDL = (tchol !== null && hdl !== null) ? (tchol - hdl) : (tchol !== null ? tchol - 1.3 : 4.2);
+        const nonHDLRef = 4.2;
+        const cholFactor = Math.pow(1.22, (nonHDL - nonHDLRef) / 1.5);
+
+        let risk = refRisk50 * ageFactor * sbpFactor * cholFactor;
+        risk = Math.max(0.5, Math.min(risk, 60));
+
+        // Категории по официальным порогам ESC 2021 (для 40-69 лет) / SCORE2-OP использует те же пороги
+        // для интерпретации, хотя абсолютные риски в старшем возрасте закономерно выше.
+        let category;
+        if (risk < 5) category = 'Низкий/умеренный';
+        else if (risk < 10) category = 'Высокий';
+        else category = 'Очень высокий';
+
+        return { risk: risk, category: category, isOP: useOP };
+    }
+
+    function selectCrisisDrugs(age, hr, sys, dia, creat, potassium, egfr, comorbidities, specials, currentDrugs) {
+        let result = [];
+        const isPregnant = specials.includes('pregnancy');
+        const hasHF = comorbidities.includes('heart_failure');
+        const hasMI = comorbidities.includes('post_mi');
+        const bradycardia = (hr < 60);
+        const tachycardia = (hr > 80);
+        const hyperkalemia = (potassium > 5.5);
+        const renalFailure = (creat > 200 || (egfr !== null && egfr < 30));
+
+        if (!bradycardia && !hyperkalemia && !isPregnant) {
+            result.push({ name: 'Лабеталол (в/в)', dose: 'Болюсно 20 мг, затем 40–80 мг каждые 10 мин (макс. 300 мг) либо капельно 2 мг/мин.', reason: 'Тахикардия → препарат выбора, снижает ЧСС и АД.', priority: 1 });
+        } else if (isPregnant && !bradycardia) {
+            result.push({ name: 'Лабеталол (в/в)', dose: 'Болюсно 20 мг, затем 40–80 мг каждые 10 мин.', reason: 'Беременность – безопасный и эффективный.', priority: 1 });
+        }
+        if (tachycardia && !isPregnant) {
+            result.push({ name: 'Урапидил (в/в)', dose: 'Болюсно 12.5–25 мг, затем капельно 5–40 мг/ч.', reason: 'Альтернатива лабеталолу при тахикардии.', priority: 2 });
+        }
+        if ((bradycardia || hasHF || renalFailure || hyperkalemia) && !isPregnant) {
+            if (!hyperkalemia) {
+                result.push({ name: 'Эналаприлат (в/в)', dose: '0.625–1.25 мг медленно, при необходимости до 5 мг каждые 6 ч.', reason: 'Брадикардия/СН/почечная недостаточность – препарат выбора.', priority: 1 });
+            } else {
+                result.push({ name: 'Эналаприлат (в/в) – С ОСТОРОЖНОСТЬЮ', dose: 'Начинать с 0.625 мг, мониторинг калия.', reason: 'Гиперкалиемия – риск усугубления, но может быть использован в малых дозах.', priority: 2 });
+            }
+        }
+        if (isPregnant && bradycardia) {
+            // ИАПФ абсолютно противопоказаны при беременности на любом сроке (тератогенность, фетотоксичность) —
+            // даже при брадикардии/СН/почечной недостаточности их назначать нельзя.
+            result.push({ name: '⚠️ Экстренная консультация акушера-гинеколога/реаниматолога', dose: 'По протоколу стационара', reason: 'Беременность + брадикардия: лабеталол ограничен из-за брадикардии, а иАПФ (эналаприлат) АБСОЛЮТНО противопоказаны при беременности на любом сроке. Требуется индивидуальный подбор терапии специалистом (напр. нифедипин п/о под контролем).', priority: 1 });
+        }
+        if (hasHF || hasMI) {
+            result.push({ name: 'Нитроглицерин (в/в)', dose: 'Начать с 5 мкг/мин, увеличивать до 100 мкг/мин.', reason: 'СН/ИБС – снижает преднагрузку, купирует ишемию.', priority: 2 });
+        }
+        if (result.length === 0) {
+            result.push({ name: 'Нитроглицерин (в/в)', dose: '5–100 мкг/мин, титровать до эффекта.', reason: 'Универсальный вазодилататор.', priority: 1 });
+        }
+        result.sort((a,b) => a.priority - b.priority);
+        return result;
+    }
+
+    // ========== ГЛАВНАЯ ФУНКЦИЯ РАСЧЁТА ==========
+    function calculate() {
+        // ---- Сбор данных ----
+        const age = getNumber('age');
+        const gender = genderS.value;
+        const race = raceS.value;
+        const smoking = smokingS.value;
+        const chol = getNumber('chol');
+        const sys_vals = [getNumber('sys1'), getNumber('sys2'), getNumber('sys3')].filter(v => v !== null);
+        const dia_vals = [getNumber('dia1'), getNumber('dia2'), getNumber('dia3')].filter(v => v !== null);
+        const hr = getNumber('hr');
+        const creat = getNumber('creat');
+        const pot = getNumber('potassium');
+
+        if ([age, chol, hr, creat, pot].some(v => v === null) || sys_vals.length === 0 || dia_vals.length === 0) {
+            notesText.textContent = '⚠️ Недостаточно данных. Заполните все обязательные поля (возраст, холестерин, ЧСС, креатинин, калий и хотя бы одно измерение АД).';
+            drugList.innerHTML = '';
+            comboHint.style.display = 'none';
+            contraindicationArea.innerHTML = '';
+            correctionSummary.style.display = 'none';
+            whyDetails.style.display = 'none';
+            consDetails.style.display = 'none';
+            noDrugArea.innerHTML = '';
+            hypoDrugsArea.style.display = 'none';
+            crisisArea.style.display = 'none';
+            riskScoreBox.style.display = 'none';
+            emergencyAlert.style.display = 'none';
+            bpIndicator.innerHTML = '';
+            groupLabel.textContent = '–';
+            resultTitle.textContent = '🔬 Рекомендуемая терапия';
+            groupLabel.classList.remove('crisis');
+            monitorText.innerHTML = 'Заполните все поля и нажмите «Рассчитать».';
+            return;
+        }
+
+        if (age < 18 || age > 110) { notesText.textContent = '❌ Возраст должен быть 18–110 лет.'; return; }
+        if (chol < 2 || chol > 12) { notesText.textContent = '❌ Холестерин должен быть 2.0–12.0 ммоль/л.'; return; }
+        if (hr < 30 || hr > 180) { notesText.textContent = '❌ ЧСС должна быть 30–180 уд/мин.'; return; }
+        if (creat < 20 || creat > 800) { notesText.textContent = '❌ Креатинин должен быть 20–800 мкмоль/л.'; return; }
+        if (pot < 2.0 || pot > 8.0) { notesText.textContent = '❌ Калий должен быть 2.0–8.0 ммоль/л.'; return; }
+
+        const sys = Math.round(sys_vals.reduce((a,b) => a + b, 0) / sys_vals.length);
+        const dia = Math.round(dia_vals.reduce((a,b) => a + b, 0) / dia_vals.length);
+        if (sys < dia) { notesText.textContent = '❌ САД не может быть меньше ДАД.'; return; }
+        if (sys < 60 || sys > 250 || dia < 40 || dia > 150) { notesText.textContent = '❌ АД вне допустимого диапазона.'; return; }
+
+        let egfr = getNumber('egfr');
+        if (!egfr && creat && age) {
+            egfr = calculateEGFR(creat, age, gender);
+            if (egfr !== null) egfrI.value = Math.round(egfr);
+        }
+
+        const specials = getCheckedValues(specialChecks);
+        const comorbidities = getCheckedValues(comorbidChecks);
+        const currentDrugs = getCheckedValues(currentDrugChecks);
+        const symptoms = getCheckedValues(symptomChecks);
+
+        // ---- SCORE2 ----
+        const hdl = getNumber('hdl');
+        const riskRegion = riskRegionS.value;
+        const score2 = calculateScore2Risk(age, gender, smoking, sys, chol, hdl, riskRegion);
+        const riskCat = score2.category;
+        let riskHtml = `<strong>${score2.isOP ? 'SCORE2-OP' : 'SCORE2'} (оценка):</strong> ~${score2.risk.toFixed(1)}% риск ССЗ за 10 лет – категория <span class="${riskCat !== 'Низкий/умеренный' ? 'risk-high' : ''}">${riskCat}</span>`;
+        if (riskCat !== 'Низкий/умеренный') {
+            riskHtml += ' <span style="color:var(--danger);">→ рекомендуется начинать терапию при АД ≥130/80 мм рт.ст.</span>';
+        } else {
+            riskHtml += ' → стандартный порог ≥140/90 мм рт.ст.';
+        }
+        riskHtml += ' <span style="color:var(--warn, #b8860b); font-size:0.85em;">(модель учитывает пол, курение, возраст, САД, ЛПВП и реальный регион риска ESC, откалибрована по опубликованным референсным точкам SCORE2 — но это НЕ точное воспроизведение официальной регрессии Fine-Gray, коэффициенты которой не опубликованы в открытом доступе. Для окончательного решения сверьтесь с <a href="https://u-prevent.com" target="_blank" rel="noopener">u-prevent.com</a> или официальными таблицами SCORE2/SCORE2-OP.)</span>';
+        riskScoreBox.style.display = 'block';
+        riskScoreBox.innerHTML = riskHtml;
+
+        // ---- Экстренный блок (скорая) ----
+        const isCrisis = (sys >= 180 || dia >= 120);
+        const hasDangerSymptoms = symptoms.length > 0;
+        // Критические лабораторные показатели требуют немедленной помощи НЕЗАВИСИМО от уровня АД
+        // (напр. тяжёлая гиперкалиемия — риск остановки сердца; терминальная ХПН).
+        const criticalLabs = (pot !== null && (pot >= 6.5 || pot <= 2.8)) || (creat !== null && creat >= 500);
+        if (isCrisis || hasDangerSymptoms || criticalLabs) {
+            let alertHtml = `<div class="crisis-alert-box"><h3>🚨 НЕМЕДЛЕННО ВЫЗОВИТЕ СКОРУЮ ПОМОЩЬ!</h3><ul>`;
+            if (isCrisis) alertHtml += `<li>АД ≥180/120 – гипертонический криз.</li>`;
+            if (criticalLabs) alertHtml += `<li><strong>Критические лабораторные показатели</strong> (калий ${pot !== null ? pot : '—'} ммоль/л и/или креатинин ${creat !== null ? creat : '—'} мкмоль/л) – требуется немедленная медицинская помощь независимо от уровня АД.</li>`;
+            if (hasDangerSymptoms) {
+                alertHtml += `<li><strong>Опасные симптомы:</strong> ${symptoms.map(s => {
+                    const map = { chest_pain:'Боль в груди', dyspnea:'Одышка', syncope:'Обморок', speech:'Нарушение речи', headache:'Резкая головная боль', nausea:'Тошнота/рвота' };
+                    return map[s] || s;
+                }).join(', ')}</li>`;
+            }
+            alertHtml += `<li>Не пытайтесь снижать АД самостоятельно – это опасно!</li>
+                          <li>Обеспечьте покой, приподнимите головной конец кровати.</li>
+                          <li><span class="emergency-phone">📞 103 / 112</span></li></ul></div>`;
+            emergencyAlert.style.display = 'block';
+            emergencyAlert.innerHTML = alertHtml;
+        } else {
+            emergencyAlert.style.display = 'none';
+        }
+
+        // ---- Гипотензия ----
+        if (sys < 90 || dia < 60) {
+            groupLabel.textContent = 'Гипотензия – коррекция';
+            resultTitle.textContent = '🔬 Рекомендуемая терапия';
+            drugList.innerHTML = '';
+            comboHint.style.display = 'none';
+            contraindicationArea.innerHTML = '';
+            correctionSummary.style.display = 'none';
+            whyDetails.style.display = 'none';
+            consDetails.style.display = 'none';
+            hypoDrugsArea.style.display = 'block';
+            let hypoHtml = '';
+            for (let key in HYPOTENSION_DRUGS) {
+                const d = HYPOTENSION_DRUGS[key];
+                hypoHtml += `<div class="hypo-card"><div class="hypo-card-head">${d.name}</div><ul>
+                    <li><strong>Дозировка:</strong> ${d.dose}</li>
+                    <li><strong>Механизм:</strong> ${d.mechanism}</li>
+                    <li><strong>Побочные:</strong> ${d.cons.join('; ')}</li>
+                    <li><strong>Мониторинг:</strong> ${d.monitor}</li></ul>
+                    <div class="dose-line"><strong>Назначается только врачом!</strong></div></div>`;
+            }
+            hypoDrugsList.innerHTML = hypoHtml;
+            noDrugArea.innerHTML = `<div class="no-drug-box" style="border-color:rgba(56,132,255,0.3);"><div class="big-check">💧</div>
+                <div class="headline" style="color:#6b9fff;">Гипотензия – препараты для снижения АД не показаны</div>
+                <div class="sub">Увеличьте жидкость, соль (если нет противопоказаний). Обсудите с врачом коррекцию антигипертензивной терапии.<br>
+                Препараты для повышения АД (мидодрин, флудрокортизон) – только после обследования.</div></div>`;
+            monitorText.innerHTML = 'Контроль АД (сидя и лёжа), самочувствие. При обмороках – срочно к врачу.';
+            notesText.textContent = 'Гипотензия требует коррекции образа жизни и возможной отмены гипотензивных средств.';
+            bpIndicator.innerHTML = `<span class="bp-indicator bp-low">АД: ${sys}/${dia} – Гипотензия</span>`;
+            crisisArea.style.display = 'none';
+            return;
+        }
+
+        // ---- Гипертонический криз ----
+        if (isCrisis) {
+            groupLabel.textContent = '🚨 НЕОТЛОЖНАЯ ТЕРАПИЯ';
+            groupLabel.classList.add('crisis');
+            resultTitle.textContent = '⚡ Неотложная терапия при гипертоническом кризе';
+            const crisisDrugs = selectCrisisDrugs(age, hr, sys, dia, creat, pot, egfr, comorbidities, specials, currentDrugs);
+            let crisisHtml = `<div class="crisis-box"><div class="crisis-icon">⚡</div><div class="crisis-head">Неотложная терапия</div>
+                <div class="crisis-sub"><p><strong>Цель:</strong> снижение АД не более чем на 25% за первый час.</p>
+                <p>Выбор препаратов основан на ЧСС, сопутствующих заболеваниях.</p></div></div>
+                <div style="margin-top:12px;"><h4 style="color:var(--crisis-red);">📌 Рекомендованные в/в препараты</h4>`;
+            crisisDrugs.forEach(d => {
+                const label = d.priority === 1 ? '⭐ ОСНОВНОЙ' : '🔹 АЛЬТЕРНАТИВА';
+                crisisHtml += `<div class="crisis-drug-card"><div class="drug-name ${d.priority === 1 ? 'priority' : 'alternative'}">${d.name} <span class="${d.priority === 1 ? 'priority-label' : 'alternative-label'}">${label}</span></div>
+                    <ul><li><strong>Дозировка:</strong> ${d.dose}</li><li><strong>Обоснование:</strong> ${d.reason}</li></ul></div>`;
+            });
+            crisisHtml += `</div><div style="margin-top:12px; border-top:1px solid rgba(255,51,51,0.2); padding-top:12px;">
+                <p style="color:var(--text-soft);">Контроль АД каждые 5–15 мин, ЭКГ, диурез. Вводит только медицинский персонал.</p></div>`;
+            crisisArea.style.display = 'block';
+            crisisArea.innerHTML = crisisHtml;
+            drugList.innerHTML = '';
+            comboHint.style.display = 'none';
+            contraindicationArea.innerHTML = '';
+            correctionSummary.style.display = 'none';
+            noDrugArea.innerHTML = '';
+            monitorText.innerHTML = 'АД каждые 5–15 мин, ЭКГ, диурез. Целевое снижение – не более 25% за первый час.';
+            notesText.textContent = 'Гипертонический криз – неотложное состояние. Данные рекомендации – для врачей.';
+            bpIndicator.innerHTML = `<span class="bp-indicator bp-crisis">АД: ${sys}/${dia} – КРИЗ!</span>`;
+            whyDetails.style.display = 'none';
+            consDetails.style.display = 'none';
+            hypoDrugsArea.style.display = 'none';
+            return;
+        }
+
+        // ---- Гипертония (не криз) ----
+        const isHighRisk = (riskCat === 'Очень высокий' || riskCat === 'Высокий');
+        const targetSys = isHighRisk ? 130 : 140;
+        const targetDia = isHighRisk ? 80 : 90;
+        // Сопутствующие заболевания уже учтены через isHighRisk -> targetSys/targetDia (более низкий порог).
+        // Сам факт наличия сопутствующего заболевания без превышения порога АД не должен запускать медикаментозную терапию.
+        const needsTreatment = (sys >= targetSys || dia >= targetDia);
+
+        if (!needsTreatment) {
+            groupLabel.textContent = 'Терапия не требуется';
+            resultTitle.textContent = '🔬 Рекомендуемая терапия';
+            drugList.innerHTML = '';
+            comboHint.style.display = 'none';
+            contraindicationArea.innerHTML = '';
+            correctionSummary.style.display = 'none';
+            whyDetails.style.display = 'none';
+            consDetails.style.display = 'none';
+            noDrugArea.innerHTML = `<div class="no-drug-box"><div class="big-check">✅</div><div class="headline">АД в норме (с учётом риска)</div>
+                <div class="sub">Текущее АД ${sys}/${dia} ниже порога ${targetSys}/${targetDia} (скорректировано по риску).<br>
+                Рекомендуются немедикаментозные меры: ограничение соли, физическая активность, контроль веса.</div></div>`;
+            monitorText.innerHTML = 'Контроль АД через 3–6 месяцев, самоконтроль.';
+            notesText.textContent = 'Терапия не показана. Поддерживайте здоровый образ жизни.';
+            bpIndicator.innerHTML = `<span class="bp-indicator bp-normal">АД: ${sys}/${dia} – Норма (с учётом риска)</span>`;
+            crisisArea.style.display = 'none';
+            hypoDrugsArea.style.display = 'none';
+            return;
+        }
+
+        // ======== ВЫБОР ПРЕПАРАТОВ ========
+        let contraindications = [];
+        let cannotUse = { ACE: false, ARB: false, DIURETIC: false, CCB: false, BB: false, ALPHA: false, IMIDAZOLINE: false, LOOP: false, MRA: false };
+        const isPregnant = specials.includes('pregnancy');
+        if (isPregnant) {
+            cannotUse.ACE = cannotUse.ARB = cannotUse.DIURETIC = true;
+            contraindications.push('Беременность: иАПФ, БРА, диуретики противопоказаны.');
+        } else {
+            if (specials.includes('gout')) { cannotUse.DIURETIC = true; contraindications.push('Подагра: тиазидные диуретики не рекомендуются.'); }
+            if (specials.includes('asthma')) { cannotUse.BB = true; contraindications.push('Астма/ХОБЛ: бета-блокаторы с осторожностью.'); }
+            if (specials.includes('brady')) { cannotUse.BB = true; contraindications.push('Брадикардия: бета-блокаторы противопоказаны.'); }
+            if (specials.includes('edema')) { cannotUse.CCB = true; contraindications.push('Отёки: БКК могут усиливать отёки.'); }
+            if (creat > 200 || (egfr !== null && egfr < 30)) {
+                cannotUse.ACE = cannotUse.ARB = true;
+                cannotUse.DIURETIC = true;
+                contraindications.push('Выраженная ХБП (СКФ<30): иАПФ/БРА с осторожностью, тиазиды неэффективны – рассмотреть петлевые.');
+            }
+            if (pot > 5.5) { cannotUse.ACE = cannotUse.ARB = cannotUse.MRA = true; contraindications.push('Гиперкалиемия: иАПФ/БРА/антагонисты минералокортикоидных рецепторов противопоказаны.'); }
+            if (pot < 3.5) {
+                cannotUse.DIURETIC = true;
+                contraindications.push('Гипокалиемия: тиазидные диуретики усугубят.');
+                contraindications.push('Гипокалиемия: при необходимости петлевого диуретика — обязателен контроль/коррекция калия до начала терапии.');
+            }
+            if (pot > 5.0 || (egfr !== null && egfr < 30)) { cannotUse.MRA = true; contraindications.push('K>5.0 или СКФ<30: антагонисты минералокортикоидных рецепторов (спиронолактон) противопоказаны.'); }
+        }
+
+        let africanPreference = (race === 'african');
+        let primary = null, secondary = null, tertiary = null;
+        function addGroup(group, priority) {
+            if (cannotUse[group]) return false;
+            if (priority === 0 && primary === null) { primary = group; return true; }
+            if (priority === 1 && secondary === null && group !== primary) { secondary = group; return true; }
+            if (priority === 2 && tertiary === null && group !== primary && group !== secondary) { tertiary = group; return true; }
+            return false;
+        }
+        let reasons = {};
+        function reason(group, text) {
+            if (!reasons[group]) reasons[group] = [];
+            if (!reasons[group].includes(text)) reasons[group].push(text);
+        }
+
+        if (isPregnant) {
+            primary = 'PREGNANCY';
+            reason('PREGNANCY', 'Беременность – безопасный препарат выбран по ЧСС и АД.');
+        } else {
+            const hasHF = comorbidities.includes('heart_failure');
+            const hasDM = comorbidities.includes('diabetes');
+            const hasCKD = comorbidities.includes('ckd');
+            const hasMI = comorbidities.includes('post_mi');
+            const hasAfib = comorbidities.includes('afib');
+            const hasIS = comorbidities.includes('isolated_systolic') || (sys >= 140 && dia < 90 && age >= 65);
+            const stage2 = (sys >= 160 || dia >= 100);
+
+            if (hasHF) {
+                if (!cannotUse.ACE) { addGroup('ACE', 0); reason('ACE', 'СН – иАПФ снижает смертность.'); }
+                else if (!cannotUse.ARB) { addGroup('ARB', 0); reason('ARB', 'СН – альтернатива иАПФ.'); }
+                // Петлевой диуретик при СН + СКФ<30 добавляем ДО бета-блокатора, чтобы он не оказался
+                // заблокирован уже занятым "вторым" местом (тиазиды при СКФ<30 неэффективны, нужен именно петлевой).
+                if (!cannotUse.LOOP && (egfr !== null && egfr < 30)) { addGroup('LOOP', 1); reason('LOOP', 'ХБП/СН с отёками – петлевой диуретик (тиазиды неэффективны при СКФ<30).'); }
+                if (!cannotUse.BB && hr >= 60) { addGroup('BB', (secondary === null ? 1 : 2)); reason('BB', 'СН – бета-блокатор улучшает прогноз (только при СТАБИЛЬНОЙ СН; не начинать/не титровать на фоне острой декомпенсации).'); }
+                if (!cannotUse.DIURETIC && (egfr === null || egfr >= 30)) { addGroup('DIURETIC', (secondary === null ? 1 : 2)); reason('DIURETIC', 'СН – уменьшает застой.'); }
+            } else if (hasMI || hasAfib) {
+                if (!cannotUse.BB && hr >= 60) { addGroup('BB', 0); if(hasMI) reason('BB', 'Постинфаркт – снижает смертность.'); if(hasAfib) reason('BB', 'ФП – контроль ЧСС.'); }
+                if (!cannotUse.ACE) { addGroup('ACE', 1); reason('ACE', 'Постинфаркт/ФП – дополнительный компонент.'); }
+                else if (!cannotUse.ARB) { addGroup('ARB', 1); reason('ARB', 'Альтернатива иАПФ.'); }
+                if (!cannotUse.CCB && hasAfib) { addGroup('CCB', 2); reason('CCB', 'ФП – дигидропиридиновый БКК (амлодипин/лерканидипин) как доп. антигипертензивный компонент. Внимание: для контроля ЧСС при ФП нужен отдельно НЕдигидропиридиновый БКК (верапамил/дилтиазем) или бета-блокатор — не назначать оба одновременно (риск АВ-блокады/брадикардии); в данном алгоритме недигидропиридиновые БКК не представлены.'); }
+            } else if (hasDM) {
+                if (!cannotUse.ACE) { addGroup('ACE', 0); reason('ACE', 'Диабет – ренопротекция.'); }
+                else if (!cannotUse.ARB) { addGroup('ARB', 0); reason('ARB', 'Диабет – альтернатива.'); }
+                if (!cannotUse.CCB) { addGroup('CCB', 1); reason('CCB', 'Метаболически нейтральный компонент.'); }
+                else if (!cannotUse.DIURETIC) { addGroup('DIURETIC', 1); reason('DIURETIC', 'Дополнительный компонент.'); }
+            } else if (hasCKD) {
+                if (!cannotUse.ACE) { addGroup('ACE', 0); reason('ACE', 'ХБП – ренопротекция.'); }
+                else if (!cannotUse.ARB) { addGroup('ARB', 0); reason('ARB', 'ХБП – альтернатива.'); }
+                if (!cannotUse.LOOP && (egfr !== null && egfr < 30)) { addGroup('LOOP', 1); reason('LOOP', 'ХБП с СКФ<30 – петлевой диуретик.'); }
+                else if (!cannotUse.DIURETIC) { addGroup('DIURETIC', 1); reason('DIURETIC', 'ХБП – тиазидный диуретик при СКФ>30.'); }
+            } else if (hasIS || (age >= 65 && sys >= 140)) {
+                if (!cannotUse.CCB) { addGroup('CCB', 0); reason('CCB', 'ИСГ/пожилой – препарат первой линии.'); }
+                else if (!cannotUse.DIURETIC) { addGroup('DIURETIC', 0); reason('DIURETIC', 'ИСГ – альтернатива.'); }
+                if (!cannotUse.ACE) { addGroup('ACE', 1); reason('ACE', 'Дополнительный компонент.'); }
+            } else {
+                if (africanPreference) {
+                    if (!cannotUse.CCB) { addGroup('CCB', 0); reason('CCB', 'Этническая принадлежность – БКК предпочтительнее.'); }
+                    else if (!cannotUse.DIURETIC) { addGroup('DIURETIC', 0); reason('DIURETIC', 'Этническая принадлежность – диуретик предпочтительнее.'); }
+                    if (!cannotUse.ACE) { addGroup('ACE', 1); reason('ACE', 'Комбинированная терапия.'); }
+                } else {
+                    if (!cannotUse.ACE) { addGroup('ACE', 0); reason('ACE', 'Неосложнённая гипертония – стандарт.'); }
+                    else if (!cannotUse.ARB) { addGroup('ARB', 0); reason('ARB', 'Альтернатива иАПФ.'); }
+                    if (!cannotUse.CCB) { addGroup('CCB', 1); reason('CCB', 'Добавлен для усиления эффекта.'); }
+                    else if (!cannotUse.DIURETIC) { addGroup('DIURETIC', 1); reason('DIURETIC', 'Добавлен как второй компонент.'); }
+                }
+            }
+            if (primary === null) {
+                const order = ['ACE', 'ARB', 'CCB', 'DIURETIC', 'BB'];
+                for (let g of order) {
+                    if (!cannotUse[g]) { primary = g; reason(g, 'Выбран по умолчанию, т.к. другие группы противопоказаны.'); break; }
+                }
+                if (primary === null && !cannotUse.ALPHA) { primary = 'ALPHA'; reason('ALPHA', '⚠️ Все 5 стандартных групп первой линии противопоказаны – α-блокатор НЕ является препаратом первой линии по ESC/ESH и назначается как исключение. Рекомендуется очная консультация специалиста.'); }
+                else if (primary === null && !cannotUse.IMIDAZOLINE) { primary = 'IMIDAZOLINE'; reason('IMIDAZOLINE', '⚠️ Все 5 стандартных групп первой линии противопоказаны – моксонидин НЕ является препаратом первой линии по ESC/ESH и назначается как исключение. Рекомендуется очная консультация специалиста.'); }
+            }
+            if (stage2 && secondary === null) {
+                const candidates = ['CCB', 'DIURETIC', 'BB', 'ALPHA', 'IMIDAZOLINE'];
+                for (let g of candidates) {
+                    if (!cannotUse[g] && g !== primary && secondary === null) {
+                        secondary = g; reason(g, 'Гипертония 2 ст. – добавлен второй препарат.'); break;
+                    }
+                }
+            }
+            if (hr > 80 && !cannotUse.BB && !['BB', 'ALPHA', 'IMIDAZOLINE'].includes(primary) && secondary !== 'BB') {
+                if (secondary === null) { secondary = 'BB'; reason('BB', 'Тахикардия – бета-блокатор для контроля ЧСС.'); }
+            }
+            if ((egfr !== null && egfr < 30) && !cannotUse.LOOP && !['LOOP', 'DIURETIC'].includes(primary) && secondary !== 'LOOP') {
+                if (secondary === null) { secondary = 'LOOP'; reason('LOOP', 'ХБП с СКФ<30 – петлевой диуретик вместо тиазидного.'); }
+            }
+            if (specials.includes('prostate') && !cannotUse.ALPHA && !['ALPHA', 'BB'].includes(primary) && secondary !== 'ALPHA') {
+                if (secondary === null) { secondary = 'ALPHA'; reason('ALPHA', 'Гиперплазия простаты – α-блокатор улучшает отток мочи и снижает АД.'); }
+            }
+            if (stage2 && secondary !== null && tertiary === null && !cannotUse.MRA) {
+                tertiary = 'MRA'; reason('MRA', 'Резистентная АГ (АД 2 ст. на комбинации ≥2 препаратов) – спиронолактон является предпочтительным 4-м компонентом по ESC/ESH (PATHWAY-2), при условии K≤5.0 и СКФ≥30.');
+            } else if (secondary !== null && tertiary === null && !cannotUse.IMIDAZOLINE && !['IMIDAZOLINE', 'ALPHA'].includes(primary) && !['IMIDAZOLINE', 'ALPHA'].includes(secondary)) {
+                tertiary = 'IMIDAZOLINE'; reason('IMIDAZOLINE', 'Третий препарат – моксонидин при неэффективности комбинации.');
+            }
+        }
+
+        const idealGroups = [primary, secondary, tertiary].filter(Boolean);
+        const currentSet = new Set(currentDrugs);
+        const idealSet = new Set(idealGroups);
+        const toAdd = idealGroups.filter(g => !currentSet.has(g));
+        const toKeep = idealGroups.filter(g => currentSet.has(g));
+        const toRemove = currentDrugs.filter(g => !idealSet.has(g) && g !== 'PREGNANCY');
+
+        // ---- Отрисовка результата ----
+        drugList.innerHTML = '';
+        comboHint.style.display = 'none';
+        idealGroups.forEach(group => {
+            const info = DRUGS[group];
+            if (!info) return;
+            let drugName = info.drugs[0];
+            if (group === 'PREGNANCY' && isPregnant) {
+                drugName = 'Метилдопа';
+            }
+            const span = document.createElement('span');
+            span.className = 'drug-tag';
+            if (toAdd.includes(group)) { span.classList.add('secondary'); span.textContent = drugName + ' (добавить)'; }
+            else if (toKeep.includes(group)) { span.classList.add('current'); span.textContent = drugName + ' (уже приним.)'; }
+            else if (toRemove.includes(group)) { span.classList.add('remove'); span.textContent = drugName + ' (отменить)'; }
+            else { span.textContent = drugName; }
+            drugList.appendChild(span);
+        });
+
+        let labelText = idealGroups.map(g => DRUGS[g] ? DRUGS[g].group : g).join(' + ');
+        groupLabel.textContent = labelText || 'Нет терапии';
+        resultTitle.textContent = '🔬 Рекомендуемая терапия';
+
+        // Пояснение: показанные препараты — это КОМБИНАЦИЯ (принимать вместе), а не варианты на выбор.
+        if (idealGroups.length > 1) {
+            comboHint.style.display = 'block';
+            comboHint.innerHTML = `ℹ️ Это <strong>комбинированная терапия из ${idealGroups.length} компонентов</strong> — их нужно принимать <strong>ОДНОВРЕМЕННО, все вместе</strong> (не на выбор). Каждый препарат действует на своё звено регуляции АД, поэтому по отдельности они не заменяют друг друга.`;
+        } else if (idealGroups.length === 1) {
+            comboHint.style.display = 'block';
+            comboHint.innerHTML = `ℹ️ Рекомендован <strong>один препарат</strong> (монотерапия).`;
+        } else {
+            comboHint.style.display = 'none';
+        }
+
+        let summaryHtml = '';
+        if (toAdd.length) summaryHtml += `<strong>Добавить:</strong> ${toAdd.map(g => DRUGS[g] ? DRUGS[g].group : g).join(', ')}. `;
+        if (toKeep.length) summaryHtml += `<strong>Оставить:</strong> ${toKeep.map(g => DRUGS[g] ? DRUGS[g].group : g).join(', ')}. `;
+        if (toRemove.length) summaryHtml += `<span class="remove-text"><strong>Отменить:</strong> ${toRemove.map(g => DRUGS[g] ? DRUGS[g].group : g).join(', ')}.</span> `;
+        correctionSummary.innerHTML = summaryHtml;
+        correctionSummary.style.display = (toAdd.length || toKeep.length || toRemove.length) ? '' : 'none';
+
+        contraindicationArea.innerHTML = contraindications.map(c => `<div class="contraindication">⚠️ ${c}</div>`).join('');
+
+        let whyHtml = '', consHtml = '';
+        idealGroups.forEach(g => {
+            const info = DRUGS[g];
+            if (!info) return;
+            const reasonList = reasons[g] || ['Назначен в составе комбинированной терапии.'];
+            whyHtml += `<div class="why-card"><div class="why-card-head">${info.group}</div>
+                <ul>${reasonList.map(r => `<li>${r}</li>`).join('')}</ul>
+                <div class="dose-line"><strong>Дозировка:</strong> ${info.dose}</div></div>`;
+            consHtml += `<div class="cons-card"><div class="cons-card-head">${info.group}</div>
+                <ul>${info.cons.map(c => `<li>${c}</li>`).join('')}</ul></div>`;
+        });
+        toRemove.forEach(g => {
+            const info = DRUGS[g];
+            if (!info) return;
+            whyHtml += `<div class="why-card remove-card"><div class="why-card-head">${info.group} <span style="color:var(--text-dim);">(отменить)</span></div>
+                <ul><li><strong>Причина:</strong> не входит в оптимальную комбинацию или противопоказан.</li></ul></div>`;
+            consHtml += `<div class="cons-card" style="border-color:rgba(255,107,107,0.3); background:var(--danger-bg);">
+                <div class="cons-card-head" style="color:var(--danger);">${info.group} (отменить – побочные)</div>
+                <ul>${info.cons.map(c => `<li>${c}</li>`).join('')}</ul></div>`;
+        });
+        whyArea.innerHTML = whyHtml;
+        consArea.innerHTML = consHtml;
+        whyDetails.style.display = 'block';
+        consDetails.style.display = 'block';
+
+        let monitorLines = idealGroups.map(g => DRUGS[g] ? DRUGS[g].monitor : '').filter(Boolean);
+        monitorText.innerHTML = '<strong>Контроль:</strong> ' + [...new Set(monitorLines)].join(' ');
+
+        let note = '';
+        if (toAdd.length) note += 'Рекомендовано добавить: ' + toAdd.map(g => DRUGS[g] ? DRUGS[g].group : g).join(', ') + '. ';
+        if (toKeep.length) note += 'Продолжить: ' + toKeep.map(g => DRUGS[g] ? DRUGS[g].group : g).join(', ') + '. ';
+        if (toRemove.length) note += 'Рекомендуется отменить: ' + toRemove.map(g => DRUGS[g] ? DRUGS[g].group : g).join(', ') + '. ';
+        if (riskCat === 'Очень высокий' || riskCat === 'Высокий') note += ' Учтён высокий риск по SCORE2 – целевой уровень АД <130/80.';
+        notesText.textContent = note || 'Терапия подобрана.';
+
+        let bpClass = '';
+        if (sys < 120 && dia < 80) bpClass = 'bp-normal';
+        else if (sys < 130 && dia < 85) bpClass = 'bp-normal';
+        else if (sys < 140 && dia < 90) bpClass = 'bp-elevated';
+        else if (sys < 160 && dia < 100) bpClass = 'bp-high1';
+        else bpClass = 'bp-high2';
+        bpIndicator.innerHTML = `<span class="bp-indicator ${bpClass}">АД (среднее): ${sys}/${dia} (цель <${targetSys}/${targetDia})</span>`;
+
+        noDrugArea.innerHTML = '';
+        hypoDrugsArea.style.display = 'none';
+        crisisArea.style.display = 'none';
+        groupLabel.classList.remove('crisis');
+    }
+
+    // ========== ОБРАБОТЧИК КНОПКИ «Рассчитать» (с alert) ==========
+    function handleCalculate() {
+        const age = getNumber('age');
+        const chol = getNumber('chol');
+        const hr = getNumber('hr');
+        const creat = getNumber('creat');
+        const pot = getNumber('potassium');
+        const sys_vals = [getNumber('sys1'), getNumber('sys2'), getNumber('sys3')].filter(v => v !== null);
+        const dia_vals = [getNumber('dia1'), getNumber('dia2'), getNumber('dia3')].filter(v => v !== null);
+
+        if ([age, chol, hr, creat, pot].some(v => v === null) || sys_vals.length === 0 || dia_vals.length === 0) {
+            alert('Пожалуйста, заполните все обязательные поля: возраст, холестерин, ЧСС, креатинин, калий и хотя бы одно измерение АД.');
+            return;
+        }
+        calculate();
+    }
+
+    // ========== СБРОС ВСЕХ ПОЛЕЙ ==========
+    function clearAll() {
+        const numberFields = [ageI, cholI, sys1, dia1, sys2, dia2, sys3, dia3, hrI, creatI, potI, egfrI];
+        numberFields.forEach(el => el.value = '');
+        [genderS, raceS, smokingS].forEach(el => el.selectedIndex = 0);
+        document.querySelectorAll('#specialChecks input, #comorbidChecks input, #currentDrugChecks input, #symptomChecks input')
+            .forEach(cb => cb.checked = false);
+        drugList.innerHTML = '';
+        comboHint.style.display = 'none';
+        contraindicationArea.innerHTML = '';
+        correctionSummary.style.display = 'none';
+        noDrugArea.innerHTML = '';
+        hypoDrugsArea.style.display = 'none';
+        hypoDrugsList.innerHTML = '';
+        crisisArea.style.display = 'none';
+        whyDetails.style.display = 'none';
+        consDetails.style.display = 'none';
+        riskScoreBox.style.display = 'none';
+        emergencyAlert.style.display = 'none';
+        monitorText.innerHTML = 'Очищено. Заполните данные и нажмите «Рассчитать».';
+        notesText.textContent = 'Ожидание ввода данных...';
+        bpIndicator.innerHTML = '';
+        groupLabel.textContent = '–';
+        resultTitle.textContent = '🔬 Рекомендуемая терапия';
+        groupLabel.classList.remove('crisis');
+    }
+
+    // ========== ПРИВЯЗКА СОБЫТИЙ ==========
+    calcBtn.addEventListener('click', handleCalculate);
+    resetBtn.addEventListener('click', clearAll);
+    printBtn.addEventListener('click', () => window.print());
+
+    // Результат теперь считается ТОЛЬКО по нажатию кнопки «Рассчитать» (через handleCalculate, с проверкой
+    // обязательных полей). Раньше расчёт также запускался автоматически при любом изменении поля/чекбокса,
+    // из-за чего результат мог появляться раньше, чем пользователь заполнил все данные, и кнопка казалась
+    // бесполезной. Живой автоматический пересчёт убран.
+
+    // При загрузке – очищаем всё (на случай, если браузер подставил значения)
+    clearAll();
+})();
+</script>
+</body>
+</html>

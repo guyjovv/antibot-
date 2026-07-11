@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Меню программ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0f2a3a, #051016);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+        }
+
+        .menu-card {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(22, 44, 62, 0.92);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 32px 28px 40px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .menu-card:hover {
+            box-shadow: 0 40px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+        }
+
+        .menu-header {
+            text-align: center;
+            margin-bottom: 32px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 18px;
+        }
+
+        .menu-header h1 {
+            font-size: 2.4rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #c8e6ff, #8ac4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .menu-header p {
+            color: #8eb8d8;
+            font-size: 1rem;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .program-btn {
+            background: rgba(8, 28, 44, 0.75);
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 24px 12px 20px;
+            text-align: center;
+            color: #e8f2fa;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .program-btn:hover {
+            background: rgba(20, 50, 72, 0.85);
+            border-color: rgba(90, 159, 212, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .program-btn:active {
+            transform: scale(0.96);
+        }
+
+        .program-btn .icon {
+            font-size: 2.6rem;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .program-btn .label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .program-btn .badge {
+            font-size: 0.7rem;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 14px;
+            border-radius: 40px;
+            margin-top: 6px;
+            color: #7fb4d8;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .program-btn.empty .icon {
+            opacity: 0.3;
+        }
+
+        .program-btn.empty .label {
+            color: #6a8fa8;
+        }
+
+        .program-btn.empty:hover {
+            transform: none;
+            border-color: rgba(255, 255, 255, 0.06);
+            background: rgba(8, 28, 44, 0.75);
+            cursor: default;
+        }
+
+        @media (max-width: 768px) {
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 14px;
+            }
+            .menu-header h1 {
+                font-size: 2rem;
+            }
+            .program-btn {
+                min-height: 120px;
+                padding: 18px 10px 16px;
+            }
+            .program-btn .icon {
+                font-size: 2.2rem;
+            }
+            .program-btn .label {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .menu-card {
+                padding: 20px 14px 28px;
+                border-radius: 28px;
+            }
+            .grid-4 {
+                gap: 10px;
+            }
+            .program-btn {
+                min-height: 100px;
+                padding: 14px 8px 12px;
+                border-radius: 18px;
+            }
+            .program-btn .icon {
+                font-size: 1.8rem;
+            }
+            .program-btn .label {
+                font-size: 0.9rem;
+            }
+            .menu-header h1 {
+                font-size: 1.6rem;
+            }
+            .menu-header p {
+                font-size: 0.85rem;
+            }
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            text-align: right;
+            color: #6a8fa8;
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 16px;
+            letter-spacing: 0.3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-card">
+        <div class="menu-header">
+            <h1>🧩 Лаборатория</h1>
+            <p>Выберите приложение для запуска</p>
+        </div>
+
+        <div class="grid-4">
+            <!-- Кнопка 1: Антибот+ (активная) – теперь ссылка на antibot.html -->
+            <a href="antibot.html" class="program-btn" id="btnAntibot">
+                <span class="icon">💊</span>
+                <span class="label">Антибот +</span>
+                <span class="badge">активна</span>
+            </a>
+
+            <!-- Кнопки-заглушки -->
+            <a href="statin.html" class="program-btn" id="btnAntibot">
+                <span class="icon">🧮</span>
+                <span class="label">Статин+</span>
+                <span class="badge">активна</span>
+            </a>
+
+            <a href="gipoten.html" class="program-btn" id="btnAntibot">
+                <span class="icon">📈</span>
+                <span class="label">Гипотен+</span>
+                <span class="badge">активна</span>
+            </a>
+
+            <div class="program-btn empty">
+                <span class="icon">🔲</span>
+                <span class="label">Программа 4</span>
+                <span class="badge">в разработке</span>
+            </div>
+
+            <div class="program-btn empty">
+                <span class="icon">🔲</span>
+                <span class="label">Программа 5</span>
+                <span class="badge">в разработке</span>
+            </div>
+
+            <div class="program-btn empty">
+                <span class="icon">🔲</span>
+                <span class="label">Программа 6</span>
+                <span class="badge">в разработке</span>
+            </div>
+
+            <!-- Кнопка 1: Калькулятор угла α -->
+            <a href="alfa.html" class="program-btn" id="btnAntibot">
+                <span class="icon">📉</span>
+                <span class="label">Калькулятор угла α</span>
+                <span class="badge">активна</span>
+            </a>
+
+            <!-- Кнопка 1: embrion -->
+            <a href="embrion.html" class="program-btn" id="btnAntibot">
+                <span class="icon">🫀</span>
+                <span class="label">ЭМБРИОГЕНЕЗ СЕРДЦА</span>
+                <span class="badge">активна</span>
+            </a>
+        </div>
+
+        <div class="footer-note">
+            ⚕️Автор: Гуйжов Б
+        </div>
+    </div>
+
+    <script>
+        // Обработчики только для кнопок-заглушек (пустых)
+        document.querySelectorAll('.program-btn.empty').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Эта программа пока находится в разработке.');
+            });
+        });
+
+        // Для кнопки "Антибот +" обработчик НЕ нужен – она работает как обычная ссылка.
+        // Если требуется добавить дополнительные действия (логирование и т.п.), 
+        // можно использовать код ниже, но тогда переход делать через window.location.
+        /*
+        document.getElementById('btnAntibot').addEventListener('click', function(e) {
+            // например, аналитика
+            console.log('Переход на Антибот+');
+        });
+        */
+    </script>
+</body>
+</html>

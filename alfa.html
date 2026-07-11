@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор угла α · ЭКГ</title>
+<style>
+  :root{
+    --paper:#fdf6f3;
+    --grid-fine:#ffd9de;
+    --grid-bold:#ffb9c2;
+    --ink:#1c1830;
+    --ink-soft:#5a5468;
+    --red:#c81e3a;
+    --red-deep:#8f1229;
+    --teal:#1f7a6c;
+    --amber:#b9770e;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(0deg, var(--grid-fine) 0 1px, transparent 1px 8px),
+      repeating-linear-gradient(90deg, var(--grid-fine) 0 1px, transparent 1px 8px),
+      repeating-linear-gradient(0deg, var(--grid-bold) 0 1.4px, transparent 1.4px 40px),
+      repeating-linear-gradient(90deg, var(--grid-bold) 0 1.4px, transparent 1.4px 40px),
+      var(--paper);
+    font-family: 'Courier New', ui-monospace, monospace;
+    color:var(--ink);
+    padding:20px 14px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+  header{margin-bottom:22px;}
+  .kicker{
+    font-size:0.72rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--red-deep);
+    font-weight:700;
+  }
+  h1{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size:1.9rem;
+    margin:4px 0 6px;
+    color:var(--ink);
+    letter-spacing:-.01em;
+  }
+  .sub{font-size:0.88rem;color:var(--ink-soft);max-width:60ch;line-height:1.5;font-family:system-ui,sans-serif;}
+
+  .grid{display:grid;grid-template-columns: 1.05fr 0.95fr;gap:18px;}
+  @media(max-width:760px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--card);
+    border:1px solid #f0d8dc;
+    border-radius:2px;
+    padding:20px;
+    box-shadow: 3px 3px 0 rgba(200,30,58,0.06);
+  }
+  .card h2{
+    font-family:Georgia,serif;
+    font-size:1rem;
+    margin:0 0 14px;
+    color:var(--red-deep);
+    border-bottom:2px solid var(--grid-bold);
+    padding-bottom:8px;
+  }
+
+  .lead-block{margin-bottom:16px;}
+  .lead-label{
+    font-size:0.78rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:6px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .lead-label .tag{
+    background:var(--ink);color:#fff;font-size:0.62rem;
+    padding:2px 6px;border-radius:2px;letter-spacing:.05em;
+  }
+  .qrs-row{display:flex;gap:8px;}
+  .field{flex:1;}
+  .field label{display:block;font-size:0.68rem;color:var(--ink-soft);margin-bottom:3px;font-family:system-ui,sans-serif;}
+  .field input{
+    width:100%;
+    padding:8px 6px;
+    border:1.5px solid #e3c3c9;
+    border-radius:2px;
+    font-family:inherit;
+    font-size:0.95rem;
+    background:#fffdfc;
+    color:var(--ink);
+  }
+  .field input:focus{outline:2px solid var(--red);outline-offset:1px;}
+
+  .datefield{margin-bottom:16px;}
+  .datefield label{font-size:0.68rem;color:var(--ink-soft);font-family:system-ui,sans-serif;}
+  .datefield input{padding:7px 6px;border:1.5px solid #e3c3c9;border-radius:2px;font-family:inherit;}
+
+  button{
+    font-family:system-ui,sans-serif;
+    font-weight:600;
+    font-size:0.85rem;
+    padding:10px 18px;
+    border:none;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .btn-primary{background:var(--red);color:#fff;}
+  .btn-primary:hover{background:var(--red-deep);}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid #e3c3c9;font-size:0.72rem;padding:5px 10px;}
+  .btn-ghost:hover{color:var(--red-deep);border-color:var(--red);}
+
+  .readout{
+    margin-top:18px;
+    padding:14px 16px;
+    border-radius:2px;
+    background:#fff8f6;
+    border:1px dashed var(--red);
+  }
+  .readout .angle{font-family:Georgia,serif;font-size:2.1rem;color:var(--red-deep);line-height:1;}
+  .readout .status{
+    display:inline-block;margin-top:6px;
+    font-size:0.72rem;font-weight:700;letter-spacing:.05em;
+    padding:3px 9px;border-radius:2px;color:#fff;
+    font-family:system-ui,sans-serif;
+  }
+
+  svg text{font-family:Georgia,serif;}
+
+  table{width:100%;border-collapse:collapse;font-size:0.8rem;margin-top:6px;}
+  th,td{padding:6px 6px;border-bottom:1px solid #f0d8dc;text-align:left;}
+  th{font-size:0.65rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-family:system-ui,sans-serif;}
+  td.num{font-variant-numeric:tabular-nums;}
+  .del{cursor:pointer;color:var(--ink-soft);font-size:0.9rem;}
+  .del:hover{color:var(--red);}
+
+  .empty{font-size:0.82rem;color:var(--ink-soft);font-family:system-ui,sans-serif;padding:10px 0;}
+
+  .legend-line{display:flex;gap:14px;flex-wrap:wrap;font-size:0.72rem;font-family:system-ui,sans-serif;color:var(--ink-soft);margin-top:10px;}
+  .legend-line span{display:inline-flex;align-items:center;gap:5px;}
+  .sw{width:11px;height:11px;border-radius:2px;display:inline-block;}
+
+  .trend-wrap{margin-top:20px;}
+  .note{font-size:0.72rem;color:var(--ink-soft);font-family:system-ui,sans-serif;margin-top:10px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Электрическая ось сердца · фронтальная плоскость</div>
+    <h1>Калькулятор угла α</h1>
+    <div class="sub">Введите амплитуды зубцов Q, R, S в отведениях I и aVF (в мм по сетке ЭКГ или в мВ) — угол оси рассчитается автоматически и отложится на диаграмме. Записи сохраняются, чтобы отслеживать динамику.</div>
+  </header>
+
+  <div class="grid">
+
+    <!-- LEFT: FORM -->
+    <div class="card">
+      <h2>Ввод данных</h2>
+
+      <div class="datefield">
+        <label for="entryDate">Дата записи</label><br>
+        <input type="date" id="entryDate">
+      </div>
+
+      <div class="lead-block">
+        <div class="lead-label"><span class="tag">I</span>Отведение I (0°)</div>
+        <div class="qrs-row">
+          <div class="field"><label>Q</label><input type="number" step="0.1" id="qI" value="0"></div>
+          <div class="field"><label>R</label><input type="number" step="0.1" id="rI" value="0"></div>
+          <div class="field"><label>S</label><input type="number" step="0.1" id="sI" value="0"></div>
+        </div>
+      </div>
+
+      <div class="lead-block">
+        <div class="lead-label"><span class="tag">aVF</span>Отведение aVF (+90°)</div>
+        <div class="qrs-row">
+          <div class="field"><label>Q</label><input type="number" step="0.1" id="qF" value="0"></div>
+          <div class="field"><label>R</label><input type="number" step="0.1" id="rF" value="0"></div>
+          <div class="field"><label>S</label><input type="number" step="0.1" id="sF" value="0"></div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="addEntry()">Рассчитать и сохранить</button>
+
+      <div class="readout" id="readout" style="display:none">
+        <div class="angle" id="angleValue">—</div>
+        <div class="status" id="statusBadge">—</div>
+      </div>
+
+      <div class="note">Расчёт: net(I) = R−Q−S в отведении I, net(aVF) = R−Q−S в отведении aVF. Угол α = atan2(net<sub>aVF</sub>, net<sub>I</sub>), т.к. I и aVF взаимно перпендикулярны в шестиосевой системе Бейли.</div>
+    </div>
+
+    <!-- RIGHT: DIAGRAM -->
+    <div class="card">
+      <h2>Диаграмма оси</h2>
+      <svg width="100%" viewBox="0 0 460 460" id="axisSvg">
+        <g transform="translate(230,230)">
+          <path d="M0,0 L 173.2,100 A 200,200 0 0,1 68.4,187.9 Z" fill="#c81e3a" opacity="0.18"/>
+          <path d="M0,0 L 200,0 A 200,200 0 0,1 173.2,100 Z" fill="#ffb9c2" opacity="0.5"/>
+          <path d="M0,0 L 68.4,187.9 A 200,200 0 0,1 0,200 Z" fill="#ffb9c2" opacity="0.5"/>
+
+          <circle cx="0" cy="0" r="200" fill="none" stroke="#1c1830" stroke-width="1.6"/>
+          <line x1="-215" y1="0" x2="215" y2="0" stroke="#c81e3a" stroke-dasharray="5,4" stroke-width="1"/>
+          <line x1="0" y1="-215" x2="0" y2="215" stroke="#c81e3a" stroke-dasharray="5,4" stroke-width="1"/>
+
+          <g stroke="#1c1830" stroke-width="1">
+            <line x1="0" y1="0" x2="173.2" y2="100"/>
+            <line x1="0" y1="0" x2="100" y2="173.2"/>
+            <line x1="0" y1="0" x2="-100" y2="173.2"/>
+            <line x1="0" y1="0" x2="-173.2" y2="100"/>
+            <line x1="0" y1="0" x2="-173.2" y2="-100"/>
+            <line x1="0" y1="0" x2="-100" y2="-173.2"/>
+            <line x1="0" y1="0" x2="100" y2="-173.2"/>
+            <line x1="0" y1="0" x2="173.2" y2="-100"/>
+          </g>
+
+          <g font-size="12.5" fill="#1c1830" text-anchor="middle">
+            <text x="0" y="-205">−90°</text>
+            <text x="98" y="-178">−60°</text>
+            <text x="178" y="-103">−30°</text>
+            <text x="222" y="5">0°</text>
+            <text x="178" y="122">+30°</text>
+            <text x="98" y="197">+60°</text>
+            <text x="0" y="223">+90°</text>
+            <text x="-98" y="197">+120°</text>
+            <text x="-178" y="122">+150°</text>
+            <text x="-222" y="5">±180°</text>
+            <text x="-178" y="-103">−150°</text>
+            <text x="-98" y="-178">−120°</text>
+          </g>
+
+          <!-- needle -->
+          <line id="needle" x1="0" y1="0" x2="200" y2="0" stroke="#0d0a1a" stroke-width="3" stroke-linecap="round" style="display:none"/>
+          <circle id="needleTip" cx="200" cy="0" r="6" fill="#c81e3a" style="display:none"/>
+          <circle cx="0" cy="0" r="4" fill="#1c1830"/>
+        </g>
+      </svg>
+      <div class="legend-line">
+        <span><span class="sw" style="background:#c81e3a"></span>норма (+30…+70°)</span>
+        <span><span class="sw" style="background:#ffb9c2"></span>горизонт./вертикальн. (0…30° и 70…90°)</span>
+        <span><span class="sw" style="background:#0d0a1a"></span>стрелка = текущий расчёт</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card trend-wrap">
+    <h2>История измерений</h2>
+    <div id="historyContent">
+      <div class="empty">Пока нет сохранённых записей.</div>
+    </div>
+  </div>
+
+  <div class="card trend-wrap">
+    <h2>Динамика угла α</h2>
+    <svg width="100%" viewBox="0 0 880 260" id="trendSvg"></svg>
+    <div class="legend-line">
+      <span><span class="sw" style="background:#c81e3a;opacity:.18"></span>полоса нормы (+30…+70°)</span>
+    </div>
+  </div>
+
+
+<center>
+  <div class="kicker">Автор: Гуйжов Б</div>
+</center>
+	
+</div>
+
+<script>
+let entries = [];
+
+function classify(angle){
+  if(angle > -90 && angle <= 0) return {label:'Горизонтальное положение', color:'#b9770e'};
+  if(angle > 0 && angle <= 30) return {label:'Горизонтальное положение', color:'#b9770e'};
+  if(angle > 30 && angle <= 70) return {label:'Норма', color:'#1f7a6c'};
+  if(angle > 70 && angle <= 90) return {label:'Вертикальное положение', color:'#b9770e'};
+  if(angle > 90 && angle <= 180) return {label:'Отклонение вправо', color:'#c81e3a'};
+  if(angle <= -90 && angle >= -180) return {label:'Резкое отклонение влево', color:'#c81e3a'};
+  return {label:'Отклонение влево', color:'#c81e3a'};
+}
+
+function computeAngle(qI,rI,sI,qF,rF,sF){
+  const netI = rI - qI - sI;
+  const netF = rF - qF - sF;
+  if(netI === 0 && netF === 0) return null;
+  let deg = Math.atan2(netF, netI) * 180 / Math.PI;
+  return Math.round(deg*10)/10;
+}
+
+function updateDiagram(angle){
+  const needle = document.getElementById('needle');
+  const tip = document.getElementById('needleTip');
+  if(angle === null){
+    needle.style.display='none';
+    tip.style.display='none';
+    return;
+  }
+  const rad = angle * Math.PI/180;
+  const x = 195*Math.cos(rad);
+  const y = 195*Math.sin(rad);
+  needle.setAttribute('x2', x);
+  needle.setAttribute('y2', y);
+  tip.setAttribute('cx', x);
+  tip.setAttribute('cy', y);
+  needle.style.display='block';
+  tip.style.display='block';
+}
+
+function showReadout(angle){
+  const box = document.getElementById('readout');
+  const val = document.getElementById('angleValue');
+  const badge = document.getElementById('statusBadge');
+  if(angle===null){
+    box.style.display='none';
+    return;
+  }
+  box.style.display='block';
+  val.textContent = (angle>0?'+':'') + angle + '°';
+  const c = classify(angle);
+  badge.textContent = c.label;
+  badge.style.background = c.color;
+}
+
+async function loadEntries(){
+  try{
+    const res = await window.storage.get('ecg-alpha-entries', false);
+    entries = res ? JSON.parse(res.value) : [];
+  }catch(e){
+    entries = [];
+  }
+  renderHistory();
+  renderTrend();
+  if(entries.length){
+    const last = entries[entries.length-1];
+    updateDiagram(last.angle);
+    showReadout(last.angle);
+  }
+}
+
+async function saveEntries(){
+  try{
+    await window.storage.set('ecg-alpha-entries', JSON.stringify(entries), false);
+  }catch(e){
+    console.error('Storage error', e);
+  }
+}
+
+function addEntry(){
+  const qI = parseFloat(document.getElementById('qI').value)||0;
+  const rI = parseFloat(document.getElementById('rI').value)||0;
+  const sI = parseFloat(document.getElementById('sI').value)||0;
+  const qF = parseFloat(document.getElementById('qF').value)||0;
+  const rF = parseFloat(document.getElementById('rF').value)||0;
+  const sF = parseFloat(document.getElementById('sF').value)||0;
+  const date = document.getElementById('entryDate').value || new Date().toISOString().slice(0,10);
+
+  const angle = computeAngle(qI,rI,sI,qF,rF,sF);
+  if(angle===null){
+    alert('Введите ненулевые значения хотя бы в одном отведении.');
+    return;
+  }
+  const c = classify(angle);
+  entries.push({date, qI,rI,sI,qF,rF,sF, angle, label:c.label});
+  entries.sort((a,b)=> a.date.localeCompare(b.date));
+  saveEntries();
+  renderHistory();
+  renderTrend();
+  updateDiagram(angle);
+  showReadout(angle);
+}
+
+async function deleteEntry(idx){
+  entries.splice(idx,1);
+  await saveEntries();
+  renderHistory();
+  renderTrend();
+  if(entries.length){
+    const last = entries[entries.length-1];
+    updateDiagram(last.angle);
+    showReadout(last.angle);
+  }else{
+    updateDiagram(null);
+    showReadout(null);
+  }
+}
+
+function renderHistory(){
+  const el = document.getElementById('historyContent');
+  if(!entries.length){
+    el.innerHTML = '<div class="empty">Пока нет сохранённых записей.</div>';
+    return;
+  }
+  let rows = entries.map((e,i)=>{
+    const c = classify(e.angle);
+    return `<tr>
+      <td class="num">${e.date}</td>
+      <td class="num">${(e.angle>0?'+':'')+e.angle}°</td>
+      <td style="color:${c.color};font-weight:600">${e.label}</td>
+      <td class="num">I: ${e.qI}/${e.rI}/${e.sI} · aVF: ${e.qF}/${e.rF}/${e.sF}</td>
+      <td><span class="del" onclick="deleteEntry(${i})">✕</span></td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<table>
+    <tr><th>Дата</th><th>Угол α</th><th>Заключение</th><th>Q/R/S</th><th></th></tr>
+    ${rows}
+  </table>`;
+}
+
+function renderTrend(){
+  const svg = document.getElementById('trendSvg');
+  const W=880, H=260, padL=50, padR=20, padT=20, padB=36;
+  const plotW = W-padL-padR, plotH = H-padT-padB;
+
+  if(!entries.length){
+    svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#5a5468" font-size="13" font-family="system-ui">Добавьте записи, чтобы увидеть график</text>`;
+    return;
+  }
+
+  const yMin=-180, yMax=180;
+  const yScale = v => padT + plotH*(1-(v-yMin)/(yMax-yMin));
+  const xScale = i => entries.length===1 ? padL+plotW/2 : padL + plotW*(i/(entries.length-1));
+
+  let svgParts = [];
+
+  // normal band +30..+70
+  const yTop = yScale(70), yBot = yScale(30);
+  svgParts.push(`<rect x="${padL}" y="${yTop}" width="${plotW}" height="${yBot-yTop}" fill="#c81e3a" opacity="0.12"/>`);
+
+  // zero line
+  svgParts.push(`<line x1="${padL}" y1="${yScale(0)}" x2="${W-padR}" y2="${yScale(0)}" stroke="#e3c3c9" stroke-width="1"/>`);
+
+  // axis labels
+  [-180,-90,0,90,180].forEach(v=>{
+    svgParts.push(`<text x="${padL-8}" y="${yScale(v)+4}" text-anchor="end" font-size="11" fill="#5a5468" font-family="system-ui">${v}°</text>`);
+    svgParts.push(`<line x1="${padL}" y1="${yScale(v)}" x2="${W-padR}" y2="${yScale(v)}" stroke="#f0d8dc" stroke-width="1"/>`);
+  });
+
+  // line path
+  let pathD = entries.map((e,i)=> `${i===0?'M':'L'} ${xScale(i)} ${yScale(e.angle)}`).join(' ');
+  svgParts.push(`<path d="${pathD}" fill="none" stroke="#c81e3a" stroke-width="2"/>`);
+
+  // points + date labels
+  entries.forEach((e,i)=>{
+    const c = classify(e.angle);
+    svgParts.push(`<circle cx="${xScale(i)}" cy="${yScale(e.angle)}" r="5" fill="${c.color}" stroke="#fff" stroke-width="1.5"/>`);
+    if(entries.length<=14){
+      svgParts.push(`<text x="${xScale(i)}" y="${H-12}" text-anchor="middle" font-size="10" fill="#5a5468" font-family="system-ui">${e.date.slice(5)}</text>`);
+    }
+  });
+
+  svg.innerHTML = svgParts.join('');
+}
+
+loadEntries();
+</script>
+</body>
+</html>

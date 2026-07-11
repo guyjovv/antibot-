@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+    <title>Статин-помощник • подбор гиполипидемической терапии</title>
+    <style>
+        /* ===== БАЗОВЫЕ СТИЛИ ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #1a2a3a, #0a121a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 16px;
+        }
+
+        .card-3d {
+            max-width: 960px;
+            width: 100%;
+            background: rgba(28, 44, 62, 0.92);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 28px 24px 32px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card-3d:hover {
+            box-shadow: 0 40px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 60px;
+            padding: 10px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #b0d0e8;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.2px;
+            backdrop-filter: blur(2px);
+            flex: 0 1 auto;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.10);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.96);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(145deg, #b34d4d, #7a2e2e);
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(180, 50, 50, 0.35);
+        }
+
+        .nav-btn .icon {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .page {
+            display: none;
+            animation: fadeSlide 0.35s ease forwards;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-3d {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            gap: 10px;
+        }
+
+        .header-3d h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffc8c8, #ff8a8a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.3px;
+        }
+
+        .step-indicator {
+            color: #b0d0e8;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .step {
+            display: none;
+            animation: fadeSlide 0.3s ease forwards;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: #8eb8d8;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(8, 28, 44, 0.85);
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 60px;
+            color: #e8f2fa;
+            font-size: 1rem;
+            font-weight: 500;
+            appearance: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            transition: all 0.2s;
+            margin-bottom: 8px;
+            height: 60px;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2380b8e0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 18px center;
+            background-size: 18px;
+            padding-right: 48px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #d45a5a;
+            box-shadow: 0 0 0 3px rgba(212, 90, 90, 0.25), 0 8px 20px rgba(0, 0, 0, 0.4);
+            background: rgba(12, 36, 56, 0.9);
+        }
+
+        select option {
+            background: #0f2a3c;
+            color: #dcecf5;
+            padding: 12px;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .row-2 {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .row-2>div {
+            flex: 1 1 140px;
+        }
+
+        .row-3 {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .row-3>div {
+            flex: 1 1 30%;
+            min-width: 120px;
+        }
+
+        .btn-primary, .btn-back {
+            border: none;
+            color: white;
+            padding: 16px 20px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 10px;
+            width: 100%;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.3px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #b34d4d, #7a2e2e);
+            box-shadow: 0 8px 24px rgba(180, 50, 50, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(145deg, #c95a5a, #8f3535);
+            transform: scale(1.01);
+            box-shadow: 0 12px 32px rgba(180, 50, 50, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            margin-top: 6px;
+            font-size: 1rem;
+            border-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.01);
+        }
+
+        .btn-back:active {
+            transform: scale(0.97);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .result-box {
+            background: rgba(10, 32, 48, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 32px;
+            padding: 22px 20px 24px;
+            margin-top: 16px;
+            border-left: 5px solid #d45a5a;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+
+        .result-box .drug-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffc8c8, #ff8a8a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .result-box .drug-reason {
+            color: #b0cee8;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .result-item {
+            margin: 12px 0;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 20px;
+            border-left: 3px solid #d45a5a;
+        }
+
+        .result-item strong {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #ffb0b0;
+            margin-bottom: 4px;
+        }
+
+        .result-item p {
+            margin: 0;
+            color: #dcebf5;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .alternative-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .alternative-list .alt-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 40px;
+            padding: 6px 18px;
+            color: #b8d6ec;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            backdrop-filter: blur(2px);
+        }
+
+        .alternative-list .alt-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            color: #ffffff;
+        }
+
+        .alternative-list .alt-btn:active {
+            transform: scale(0.95);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footnote-3d {
+            margin-top: 24px;
+            text-align: right;
+            color: #6a8fa8;
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 14px;
+            letter-spacing: 0.3px;
+        }
+
+        .warning-block {
+            background: rgba(255, 200, 0, 0.08);
+            border-left: 4px solid #f0b84d;
+            padding: 10px 16px;
+            border-radius: 12px;
+            color: #e8d5a0;
+            margin: 8px 0;
+        }
+
+        .list-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            align-items: center;
+        }
+
+        .list-controls input {
+            flex: 1 1 220px;
+            min-width: 140px;
+            height: 50px;
+            padding: 12px 18px;
+            margin: 0;
+        }
+
+        .list-controls select {
+            flex: 0 1 180px;
+            min-width: 120px;
+            height: 50px;
+            padding: 12px 18px;
+            margin: 0;
+        }
+
+        .drug-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .drug-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .drug-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+        }
+
+        .drug-grid::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+        }
+
+        .drug-card {
+            background: rgba(8, 28, 44, 0.75);
+            backdrop-filter: blur(2px);
+            border-radius: 20px;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        .drug-card:hover {
+            border-color: rgba(212, 90, 90, 0.3);
+            background: rgba(12, 36, 56, 0.85);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .drug-card .name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #ffd0d0;
+            margin-bottom: 4px;
+        }
+
+        .drug-card .class {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffb0b0;
+            margin-bottom: 6px;
+        }
+
+        .drug-card .desc {
+            font-size: 0.85rem;
+            color: #b0cee8;
+            line-height: 1.4;
+        }
+
+        .drug-card .badge-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .drug-card .badge {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            color: #8eb8d8;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .list-stats {
+            color: #6a8fa8;
+            font-size: 0.85rem;
+            margin-top: 14px;
+            text-align: right;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 12px;
+        }
+
+        .about-content {
+            color: #dcebf5;
+            line-height: 1.7;
+        }
+
+        .about-content h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffc8c8, #ff8a8a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .about-content p {
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+        }
+
+        .about-content .highlight {
+            color: #ffb0b0;
+            font-weight: 500;
+        }
+
+        .about-content .disclaimer {
+            background: rgba(255, 200, 100, 0.06);
+            border-left: 4px solid #f0b84d;
+            padding: 14px 18px;
+            border-radius: 16px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #c8d8e8;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .card-3d { padding: 20px 16px 24px; border-radius: 32px; }
+            .header-3d h1 { font-size: 1.6rem; }
+            .step-indicator { font-size: 0.75rem; padding: 4px 12px; }
+            select, input, .btn-primary, .btn-back { height: 56px; font-size: 1rem; padding: 12px 16px; }
+            select { padding-right: 44px; }
+            .btn-primary, .btn-back { font-size: 1rem; }
+            .result-box { padding: 16px; }
+            .result-box .drug-name { font-size: 1.5rem; }
+            .result-item { padding: 10px 12px; }
+            .nav-btn { padding: 8px 16px; font-size: 0.85rem; flex: 1 0 auto; justify-content: center; }
+            .nav-menu { gap: 6px; }
+            .drug-grid { grid-template-columns: 1fr; max-height: 320px; }
+            .list-controls { flex-direction: column; }
+            .list-controls input, .list-controls select { flex: 1 1 100%; width: 100%; min-width: unset; }
+            .row-2, .row-3 { flex-direction: column; }
+            .row-2>div, .row-3>div { flex: 1 1 100%; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+            .card-3d { padding: 16px 12px 20px; border-radius: 28px; }
+            .header-3d h1 { font-size: 1.3rem; }
+            .step-indicator { font-size: 0.7rem; padding: 4px 10px; }
+            select, input, .btn-primary, .btn-back { height: 52px; font-size: 0.95rem; padding: 10px 14px; border-radius: 40px; }
+            select { background-size: 16px; background-position: right 14px center; padding-right: 38px; }
+            .btn-primary, .btn-back { font-size: 0.95rem; }
+            .row-2 { gap: 12px; }
+            .row-2>div { flex: 1 1 100%; }
+            .step-label { font-size: 0.7rem; margin-bottom: 8px; }
+            .result-box { padding: 14px; border-radius: 24px; }
+            .result-box .drug-name { font-size: 1.3rem; }
+            .result-item { padding: 8px 10px; margin: 8px 0; }
+            .result-item p { font-size: 0.85rem; }
+            .alternative-list .alt-btn { font-size: 0.75rem; padding: 4px 12px; }
+            .nav-btn { padding: 6px 12px; font-size: 0.78rem; gap: 4px; }
+            .nav-btn .icon { font-size: 1rem; }
+            .drug-card .name { font-size: 0.9rem; }
+            .about-content h2 { font-size: 1.3rem; }
+        }
+
+        @media (hover: none) {
+            .btn-primary:hover, .btn-back:hover, .nav-btn:hover { transform: none; }
+            .drug-card:hover { transform: none; }
+            .alternative-list .alt-btn:hover { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-3d">
+
+        <div class="header-3d">
+            <h1>❤️ STATIN+</h1>
+            <span class="step-indicator" id="stepIndicator">Шаг 1 из 2</span>
+        </div>
+
+        <nav class="nav-menu">
+            <button class="nav-btn active" data-page="wizard">
+                <span class="icon">📊</span> Подбор
+            </button>
+            <button class="nav-btn" data-page="list">
+                <span class="icon">📋</span> Список
+            </button>
+            <button class="nav-btn" data-page="about">
+                <span class="icon">ℹ️</span> О программе
+            </button>
+        </nav>
+
+        <!-- ===== СТРАНИЦА ПОДБОРА ===== -->
+        <div id="page-wizard" class="page active">
+            <!-- Шаг 1: выбор группы риска -->
+            <div id="step1" class="step active">
+                <div class="step-label">❤️ Шаг 1 — Группа сердечно-сосудистого риска</div>
+                <select id="riskSelect"><option value="">— выберите группу —</option></select>
+                <button class="btn-primary" id="btnStep1" disabled>Далее →</button>
+            </div>
+
+            <!-- Шаг 2: ввод данных и получение рекомендаций -->
+            <div id="step2" class="step">
+                <div class="step-label">📋 Шаг 2 — Данные пациента для расчёта</div>
+                <div class="row-2">
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">Возраст (лет)</label>
+                        <input type="number" id="ageInput" placeholder="например 55" min="18" max="120">
+                    </div>
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">ЛПНП (ммоль/л)</label>
+                        <input type="number" id="ldlInput" placeholder="например 4.5" min="0.5" max="15" step="0.1">
+                    </div>
+                </div>
+                <div class="row-3">
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">Диабет</label>
+                        <select id="diabetesSelect" style="height:50px; padding:12px 16px;">
+                            <option value="0">Нет</option>
+                            <option value="1">Да</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">Курение</label>
+                        <select id="smokingSelect" style="height:50px; padding:12px 16px;">
+                            <option value="0">Нет</option>
+                            <option value="1">Да</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">Сист. АД (мм рт.ст.)</label>
+                        <input type="number" id="sbpInput" placeholder="например 140" min="90" max="250">
+                    </div>
+                </div>
+                <div class="row-3">
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">Беременность / лактация</label>
+                        <select id="pregnancySelect" style="height:50px; padding:12px 16px;">
+                            <option value="0">Нет</option>
+                            <option value="1">Да / возможна</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">СКФ (мл/мин/1.73м²)</label>
+                        <input type="number" id="egfrInput" placeholder="например 90" min="5" max="150">
+                    </div>
+                </div>
+                <div class="row-3">
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">Перенесённые ССЗ</label>
+                        <select id="cvdSelect" style="height:50px; padding:12px 16px;">
+                            <option value="0">Нет</option>
+                            <option value="1">Инфаркт / реваскуляризация</option>
+                            <option value="2">Инсульт / ТИА</option>
+                            <option value="3">Периферический атеросклероз</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">АЛТ/АСТ (ед/л) — для безопасности</label>
+                        <input type="number" id="altInput" placeholder="например 25" min="0" max="500">
+                    </div>
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">Другие препараты (взаимодействия)</label>
+                        <select id="interactionSelect" style="height:50px; padding:12px 16px;">
+                            <option value="0">Нет</option>
+                            <option value="1">Фибраты</option>
+                            <option value="2">Циклоспорин</option>
+                            <option value="3">Ингибиторы протеаз</option>
+                            <option value="4">Варфарин</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-primary" id="btnGetResult">Получить рекомендации</button>
+                    <button class="btn-back" id="btnBack">← Назад</button>
+                </div>
+            </div>
+
+            <div id="resultContainer" class="hidden" style="margin-top:16px;"></div>
+        </div>
+
+        <!-- ===== СТРАНИЦА СПИСКА ===== -->
+        <div id="page-list" class="page">
+            <div class="step-label" style="margin-bottom:12px;">📋 Все гиполипидемические препараты в базе</div>
+            <div class="list-controls">
+                <input type="text" id="searchStatin" placeholder="🔍 Поиск по названию..." style="height:50px; padding:12px 18px; margin:0;" />
+                <select id="filterIntensity" style="height:50px; padding:12px 18px; margin:0;">
+                    <option value="">Все интенсивности</option>
+                    <option value="высокая">Высокая</option>
+                    <option value="умеренная">Умеренная</option>
+                    <option value="низкая">Низкая</option>
+                    <option value="комбинированная">Комбинированная</option>
+                </select>
+            </div>
+            <div id="statinGridContainer" class="drug-grid"></div>
+            <div class="list-stats" id="listStats">Показано 0 из 0</div>
+        </div>
+
+        <!-- ===== СТРАНИЦА О ПРОГРАММЕ ===== -->
+        <div id="page-about" class="page">
+            <div class="about-content">
+                <h2>❤️ Статин-помощник</h2>
+                <p>
+                    <span class="highlight">Интерактивный инструмент</span> для первичной оценки потребности в статинотерапии
+                    и выбора стартового препарата на основе сердечно-сосудистого риска и уровня ЛПНП.
+                    База содержит <span class="highlight" id="aboutCount">0</span> препаратов (статины, эзетимиб, фибраты, ингибиторы PCSK9, комбинации).
+                </p>
+                <p>
+                    <strong>🧪 Как работает подбор:</strong><br />
+                    Вы выбираете группу риска → система автоматически подбирает подходящий препарат (с учётом интенсивности)
+                    → вы вводите данные пациента (возраст, ЛПНП, факторы риска) → получаете рекомендацию по препарату, дозе, целевому ЛПНП.
+                    При необходимости вы можете кликнуть на любую альтернативу, чтобы пересчитать рекомендацию для неё.
+                </p>
+                <p>
+                    <strong>📋 Вкладка «Список»</strong> позволяет просмотреть все препараты,
+                    искать по названию и фильтровать по интенсивности.
+                </p>
+                <div class="disclaimer">
+                    <strong>⚠️ Важное предупреждение</strong><br />
+                    Вся информация носит <strong>справочный</strong> характер и не заменяет
+                    консультацию врача. Назначение любых гиполипидемических препаратов должно производиться
+                    исключительно специалистом на основании клинической картины,
+                    лабораторных данных и индивидуальных особенностей пациента.
+                </div>
+            </div>
+        </div>
+
+        <div class="footnote-3d">⚕️ Автор: Гуйжов Б</div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ===== БАЗА ГРУПП РИСКА =====
+            const riskGroupMap = {
+                'risk_primary_low': {
+                    label: 'Первичная профилактика (низкий/умеренный риск)',
+                    targetLDL: 2.6,
+                    intensity: 'низкая',
+                    desc: 'SCORE < 5%, без диабета, без ССЗ.'
+                },
+                'risk_primary_high': {
+                    label: 'Первичная профилактика (высокий риск)',
+                    targetLDL: 1.8,
+                    intensity: 'умеренная',
+                    desc: 'SCORE ≥ 5%, или выраженный фактор риска, или диабет без поражения органов.'
+                },
+                'risk_secondary': {
+                    label: 'Вторичная профилактика (после ССЗ)',
+                    targetLDL: 1.4,
+                    intensity: 'высокая',
+                    desc: 'Перенесённый инфаркт, инсульт, реваскуляризация, стенокардия.'
+                },
+                'risk_very_high': {
+                    label: 'Очень высокий риск (сочетанный)',
+                    targetLDL: 1.0,
+                    intensity: 'высокая',
+                    desc: 'Сахарный диабет + поражение органов-мишеней, или семейная гиперхолестеринемия, или повторные ССЗ.'
+                },
+                'risk_familial': {
+                    label: 'Семейная гиперхолестеринемия (подозрение)',
+                    targetLDL: 1.8,
+                    intensity: 'высокая',
+                    desc: 'ЛПНП > 4.9 ммоль/л у взрослых, или > 4.0 у детей, семейный анамнез.'
+                }
+            };
+
+            // ===== РАСШИРЕННАЯ БАЗА ПРЕПАРАТОВ =====
+            const statinDatabase = {
+                'atorvastatin': {
+                    name: 'Аторвастатин',
+                    class: 'Статины',
+                    intensity: 'высокая',
+                    doses: [10, 20, 40, 80],
+                    ldlReduction: { 10: 30, 20: 36, 40: 41, 80: 49 },
+                    startDose: 10,
+                    maxDose: 80,
+                    reason: 'Мощный статин, частота приёма 1 раз в сутки, независимо от времени приёма пищи.',
+                    sideEffects: 'Миалгия, повышение печёночных трансаминаз (АЛТ/АСТ), риск развития сахарного диабета 2 типа (дозозависимый), головная боль.',
+                    relief: 'При болях в мышцах – отмена и контроль КФК. При повышении трансаминаз > 3 норм – коррекция или отмена. При диабетогенном эффекте – контроль глюкозы.',
+                    alternatives: ['Розувастатин', 'Симвастатин', 'Правастатин', 'Эзетимиб', 'Ингибиторы PCSK9'],
+                    interactions: 'Мощные ингибиторы CYP3A4 (циклоспорин, кларитромицин, итраконазол) – риск миопатии. С фибратами – повышенный риск рабдомиолиза.',
+                    liverWarning: 'Противопоказан при активных заболеваниях печени, АЛТ/АСТ > 3 норм.',
+                    renalAdjust: 'Коррекция дозы при ХБП не требуется, но при тяжёлой ХБП (СКФ < 30) – осторожность.',
+                    minAge: 18,
+                    pregnancy: 'Категорически противопоказан при беременности и лактации.'
+                },
+                'rosuvastatin': {
+                    name: 'Розувастатин',
+                    class: 'Статины',
+                    intensity: 'высокая',
+                    doses: [5, 10, 20, 40],
+                    ldlReduction: { 5: 33, 10: 41, 20: 47, 40: 52 },
+                    startDose: 5,
+                    maxDose: 40,
+                    reason: 'Самый мощный статин, принимается 1 раз в сутки, в любое время. Меньше взаимодействий с CYP3A4.',
+                    sideEffects: 'Миалгия, повышение трансаминаз, риск диабета, протеинурия (редко, обратима).',
+                    relief: 'При миалгии – отмена. Контроль КФК и трансаминаз. Протеинурия обычно дозозависима, снижение дозы.',
+                    alternatives: ['Аторвастатин', 'Симвастатин', 'Правастатин', 'Эзетимиб', 'Ингибиторы PCSK9'],
+                    interactions: 'Антациды снижают всасывание (интервал 2 ч). Циклоспорин – противопоказан (высокий риск).',
+                    liverWarning: 'Противопоказан при активных заболеваниях печени, АЛТ/АСТ > 3 норм.',
+                    renalAdjust: 'Начальная доза 5 мг при СКФ < 30 мл/мин, максимальная 20 мг. При СКФ < 60 – осторожность.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'simvastatin': {
+                    name: 'Симвастатин',
+                    class: 'Статины',
+                    intensity: 'умеренная',
+                    doses: [10, 20, 40, 80],
+                    ldlReduction: { 10: 27, 20: 32, 40: 37, 80: 42 },
+                    startDose: 10,
+                    maxDose: 40,
+                    reason: 'Умеренный статин, принимается 1 раз в сутки, вечером (усиливает эффект).',
+                    sideEffects: 'Миалгия, повышение трансаминаз, риск диабета, головокружение.',
+                    relief: 'Принимать вечером. При миалгии – отмена. Контроль печени и КФК.',
+                    alternatives: ['Аторвастатин', 'Правастатин', 'Розувастатин', 'Эзетимиб'],
+                    interactions: 'Сильные ингибиторы CYP3A4 (кларитромицин, итраконазол, ингибиторы ВИЧ) – противопоказаны в высоких дозах. С фибратами – риск миопатии.',
+                    liverWarning: 'Противопоказан при активных заболеваниях печени, АЛТ/АСТ > 3 норм.',
+                    renalAdjust: 'При тяжёлой почечной недостаточности – начальная доза 5 мг, осторожно.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'pravastatin': {
+                    name: 'Правастатин',
+                    class: 'Статины',
+                    intensity: 'умеренная',
+                    doses: [10, 20, 40],
+                    ldlReduction: { 10: 20, 20: 24, 40: 29 },
+                    startDose: 10,
+                    maxDose: 40,
+                    reason: 'Умеренный статин, гидрофильный, меньше проникает в мышцы, принимается 1 раз в сутки (вечером).',
+                    sideEffects: 'Миалгия (реже, чем липофильные), повышение трансаминаз, риск диабета ниже.',
+                    relief: 'При миалгии – отмена. Контроль печени и КФК.',
+                    alternatives: ['Симвастатин', 'Аторвастатин', 'Флувастатин', 'Эзетимиб'],
+                    interactions: 'Меньше взаимодействий с CYP3A4. С фибратами – риск миопатии, но ниже.',
+                    liverWarning: 'Противопоказан при активных заболеваниях печени, АЛТ/АСТ > 3 норм.',
+                    renalAdjust: 'Коррекция дозы не требуется, но при СКФ < 30 – начальная доза 10 мг.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'fluvastatin': {
+                    name: 'Флувастатин',
+                    class: 'Статины',
+                    intensity: 'низкая',
+                    doses: [20, 40, 80],
+                    ldlReduction: { 20: 17, 40: 22, 80: 27 },
+                    startDose: 20,
+                    maxDose: 80,
+                    reason: 'Слабый статин, гидрофильный, принимается 1 раз в сутки (вечером).',
+                    sideEffects: 'Миалгия, повышение трансаминаз, головная боль.',
+                    relief: 'Принимать вечером. При миалгии – отмена. Контроль печени.',
+                    alternatives: ['Правастатин', 'Ловастатин', 'Симвастатин', 'Эзетимиб'],
+                    interactions: 'Метаболизируется CYP2C9 (взаимодействия с варфарином, фенитоином). С фибратами – риск.',
+                    liverWarning: 'Противопоказан при активных заболеваниях печени, АЛТ/АСТ > 3 норм.',
+                    renalAdjust: 'Коррекция дозы не требуется.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'lovastatin': {
+                    name: 'Ловастатин',
+                    class: 'Статины',
+                    intensity: 'низкая',
+                    doses: [10, 20, 40],
+                    ldlReduction: { 10: 21, 20: 26, 40: 31 },
+                    startDose: 10,
+                    maxDose: 40,
+                    reason: 'Слабый статин, принимается с пищей (усиливает всасывание), 1 раз в сутки (вечером).',
+                    sideEffects: 'Миалгия, повышение трансаминаз, диспепсия.',
+                    relief: 'Принимать с пищей. При миалгии – отмена. Контроль печени.',
+                    alternatives: ['Флувастатин', 'Правастатин', 'Симвастатин', 'Эзетимиб'],
+                    interactions: 'Ингибиторы CYP3A4 (кларитромицин, итраконазол) – риск миопатии. С фибратами – риск.',
+                    liverWarning: 'Противопоказан при активных заболеваниях печени, АЛТ/АСТ > 3 норм.',
+                    renalAdjust: 'Коррекция дозы не требуется.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'pitavastatin': {
+                    name: 'Питавастатин',
+                    class: 'Статины',
+                    intensity: 'умеренная',
+                    doses: [1, 2, 4],
+                    ldlReduction: { 1: 30, 2: 35, 4: 40 },
+                    startDose: 1,
+                    maxDose: 4,
+                    reason: 'Новый статин, минимальное влияние на метаболизм глюкозы, принимается 1 раз в сутки.',
+                    sideEffects: 'Миалгия, повышение трансаминаз, редко – увеличение массы тела.',
+                    relief: 'При миалгии – отмена. Контроль печени.',
+                    alternatives: ['Аторвастатин', 'Розувастатин', 'Симвастатин', 'Эзетимиб'],
+                    interactions: 'Минимальное взаимодействие с CYP3A4, но с циклоспорином – противопоказан.',
+                    liverWarning: 'Противопоказан при активных заболеваниях печени, АЛТ/АСТ > 3 норм.',
+                    renalAdjust: 'Коррекция дозы не требуется.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'ezetimibe': {
+                    name: 'Эзетимиб',
+                    class: 'Ингибиторы абсорбции холестерина',
+                    intensity: 'низкая',
+                    doses: [10],
+                    ldlReduction: { 10: 18 },
+                    startDose: 10,
+                    maxDose: 10,
+                    reason: 'Ингибирует всасывание холестерина в кишечнике. Применяется как монотерапия или в комбинации со статинами.',
+                    sideEffects: 'Редко – головная боль, диарея, миалгия, повышение трансаминаз (обычно незначительное).',
+                    relief: 'При миалгии – отмена. Контроль печени.',
+                    alternatives: ['Аторвастатин', 'Розувастатин', 'Фенофибрат', 'Ингибиторы PCSK9'],
+                    interactions: 'С фибратами – риск желчнокаменной болезни. С циклоспорином – повышение концентрации эзетимиба.',
+                    liverWarning: 'При комбинации со статинами – контроль АЛТ/АСТ.',
+                    renalAdjust: 'Коррекция дозы не требуется.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'atorvastatin_ezetimibe': {
+                    name: 'Аторвастатин/Эзетимиб (комбинация)',
+                    class: 'Комбинация статин + эзетимиб',
+                    intensity: 'высокая',
+                    doses: [10, 20, 40, 80],
+                    ldlReduction: { 10: 45, 20: 50, 40: 54, 80: 60 },
+                    startDose: 10,
+                    maxDose: 80,
+                    reason: 'Комбинация аторвастатина (10-80 мг) с фиксированной дозой эзетимиба 10 мг. Обеспечивает более сильное снижение ЛПНП (~50-60%).',
+                    sideEffects: 'Суммарные побочные эффекты обоих препаратов (миалгия, повышение трансаминаз, диарея).',
+                    relief: 'При миалгии – отмена. Контроль печени и КФК.',
+                    alternatives: ['Розувастатин/Эзетимиб', 'Аторвастатин', 'Розувастатин', 'Ингибиторы PCSK9'],
+                    interactions: 'Те же, что и для аторвастатина + эзетимиба.',
+                    liverWarning: 'Противопоказан при активных заболеваниях печени, АЛТ/АСТ > 3 норм.',
+                    renalAdjust: 'Коррекция дозы при ХБП – как для аторвастатина.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'rosuvastatin_ezetimibe': {
+                    name: 'Розувастатин/Эзетимиб (комбинация)',
+                    class: 'Комбинация статин + эзетимиб',
+                    intensity: 'высокая',
+                    doses: [5, 10, 20, 40],
+                    ldlReduction: { 5: 48, 10: 55, 20: 60, 40: 65 },
+                    startDose: 5,
+                    maxDose: 40,
+                    reason: 'Комбинация розувастатина (5-40 мг) с эзетимибом 10 мг. Очень мощная терапия.',
+                    sideEffects: 'Суммарные побочные эффекты: миалгия, повышение трансаминаз, протеинурия.',
+                    relief: 'При миалгии – отмена. Контроль КФК и печени.',
+                    alternatives: ['Аторвастатин/Эзетимиб', 'Розувастатин', 'Ингибиторы PCSK9'],
+                    interactions: 'Те же, что для розувастатина + эзетимиба.',
+                    liverWarning: 'Противопоказан при активных заболеваниях печени, АЛТ/АСТ > 3 норм.',
+                    renalAdjust: 'Как для розувастатина (начальная 5 мг при СКФ<30).',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'fenofibrate': {
+                    name: 'Фенофибрат',
+                    class: 'Фибраты',
+                    intensity: 'умеренная',
+                    doses: [145],
+                    ldlReduction: { 145: 15 },
+                    startDose: 145,
+                    maxDose: 145,
+                    reason: 'Активатор PPAR-альфа, снижает триглицериды на 30-50%, ЛПНП на 10-20%, повышает ЛПВП.',
+                    sideEffects: 'Диспепсия, миалгия, повышение трансаминаз, желчнокаменная болезнь, креатининемия.',
+                    relief: 'Принимать с едой. При миалгии – отмена. Контроль печени и креатинина.',
+                    alternatives: ['Гемфиброзил', 'Аторвастатин', 'Эзетимиб'],
+                    interactions: 'С статинами – риск рабдомиолиза (особенно с высокими дозами). С варфарином – потенцирование эффекта.',
+                    liverWarning: 'Противопоказан при заболеваниях печени и желчного пузыря.',
+                    renalAdjust: 'Коррекция при СКФ < 60 – 1/2 дозы.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'gemfibrozil': {
+                    name: 'Гемфиброзил',
+                    class: 'Фибраты',
+                    intensity: 'низкая',
+                    doses: [600, 1200],
+                    ldlReduction: { 600: 10, 1200: 12 },
+                    startDose: 600,
+                    maxDose: 1200,
+                    reason: 'Фибрат, снижает триглицериды и ЛПНП, повышает ЛПВП. Применяется при гипертриглицеридемии.',
+                    sideEffects: 'Диспепсия, миалгия, повышение трансаминаз, желчнокаменная болезнь.',
+                    relief: 'Принимать с едой. При миалгии – отмена.',
+                    alternatives: ['Фенофибрат', 'Аторвастатин', 'Эзетимиб'],
+                    interactions: 'С статинами (особенно с розувастатином) – риск миопатии. С варфарином – риск кровотечений.',
+                    liverWarning: 'Противопоказан при заболеваниях печени.',
+                    renalAdjust: 'Коррекция при почечной недостаточности.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'alirocumab': {
+                    name: 'Алирокумаб (PCSK9)',
+                    class: 'Ингибиторы PCSK9',
+                    intensity: 'высокая',
+                    doses: [75, 150],
+                    ldlReduction: { 75: 50, 150: 55 },
+                    startDose: 75,
+                    maxDose: 150,
+                    reason: 'Моноклональное антитело, ингибирует PCSK9, значительно снижает ЛПНП (до 50-60%). Вводится подкожно 1 раз в 2 недели.',
+                    sideEffects: 'Реакции в месте инъекции, гриппоподобные симптомы, редко – аллергия.',
+                    relief: 'При аллергии – отмена. Контроль липидного профиля.',
+                    alternatives: ['Эволокумаб', 'Аторвастатин/Эзетимиб', 'Розувастатин/Эзетимиб'],
+                    interactions: 'Не имеет значимых лекарственных взаимодействий.',
+                    liverWarning: 'Противопоказан при тяжёлых аллергических реакциях в анамнезе.',
+                    renalAdjust: 'Коррекция дозы не требуется.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                },
+                'evolocumab': {
+                    name: 'Эволокумаб (PCSK9)',
+                    class: 'Ингибиторы PCSK9',
+                    intensity: 'высокая',
+                    doses: [140],
+                    ldlReduction: { 140: 55 },
+                    startDose: 140,
+                    maxDose: 140,
+                    reason: 'Моноклональное антитело, ингибирует PCSK9, снижает ЛПНП на ~55%. Вводится подкожно 1 раз в 2 недели.',
+                    sideEffects: 'Реакции в месте инъекции, головная боль, миалгия.',
+                    relief: 'При местных реакциях – холодные компрессы. При миалгии – контроль КФК.',
+                    alternatives: ['Алирокумаб', 'Аторвастатин/Эзетимиб', 'Розувастатин/Эзетимиб'],
+                    interactions: 'Не имеет значимых взаимодействий.',
+                    liverWarning: 'Противопоказан при тяжёлых аллергических реакциях.',
+                    renalAdjust: 'Коррекция дозы не требуется.',
+                    minAge: 18,
+                    pregnancy: 'Противопоказан при беременности и лактации.'
+                }
+            };
+
+            // ===== ДОМ-ЭЛЕМЕНТЫ =====
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const resultContainer = document.getElementById('resultContainer');
+            const stepIndicator = document.getElementById('stepIndicator');
+
+            const riskSelect = document.getElementById('riskSelect');
+            const ageInput = document.getElementById('ageInput');
+            const ldlInput = document.getElementById('ldlInput');
+            const diabetesSelect = document.getElementById('diabetesSelect');
+            const smokingSelect = document.getElementById('smokingSelect');
+            const sbpInput = document.getElementById('sbpInput');
+            const pregnancySelect = document.getElementById('pregnancySelect');
+            const egfrInput = document.getElementById('egfrInput');
+            const cvdSelect = document.getElementById('cvdSelect');
+            const altInput = document.getElementById('altInput');
+            const interactionSelect = document.getElementById('interactionSelect');
+
+            const btnStep1 = document.getElementById('btnStep1');
+            const btnGetResult = document.getElementById('btnGetResult');
+            const btnBack = document.getElementById('btnBack');
+
+            const searchStatin = document.getElementById('searchStatin');
+            const filterIntensity = document.getElementById('filterIntensity');
+            const statinGridContainer = document.getElementById('statinGridContainer');
+            const listStats = document.getElementById('listStats');
+            const aboutCount = document.getElementById('aboutCount');
+
+            let selectedRisk = null;
+            let currentDrugId = null;
+
+            // ===== НАВИГАЦИЯ ПО СТРАНИЦАМ =====
+            const navBtns = document.querySelectorAll('.nav-btn');
+            const pages = {
+                wizard: document.getElementById('page-wizard'),
+                list: document.getElementById('page-list'),
+                about: document.getElementById('page-about')
+            };
+
+            function switchPage(pageId) {
+                Object.values(pages).forEach(p => p.classList.remove('active'));
+                if (pages[pageId]) pages[pageId].classList.add('active');
+                navBtns.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.page === pageId);
+                });
+                if (pageId === 'list') renderStatinList();
+                if (pageId === 'about') {
+                    aboutCount.textContent = Object.keys(statinDatabase).length;
+                }
+                if (pageId !== 'wizard') {
+                    resultContainer.classList.add('hidden');
+                    resultContainer.innerHTML = '';
+                }
+            }
+
+            navBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    if (page) switchPage(page);
+                });
+            });
+
+            // ===== ЗАПОЛНЕНИЕ ГРУПП РИСКА =====
+            function populateRisks() {
+                riskSelect.innerHTML = '<option value="">— выберите группу —</option>';
+                const categories = {
+                    'Первичная профилактика': ['risk_primary_low', 'risk_primary_high'],
+                    'Вторичная профилактика': ['risk_secondary'],
+                    'Высокий риск': ['risk_very_high'],
+                    'Особые случаи': ['risk_familial']
+                };
+                for (const [cat, ids] of Object.entries(categories)) {
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = cat;
+                    for (const id of ids) {
+                        const data = riskGroupMap[id];
+                        if (!data) continue;
+                        const opt = document.createElement('option');
+                        opt.value = id;
+                        opt.textContent = data.label + ' (цель ЛПНП < ' + data.targetLDL + ' ммоль/л)';
+                        optgroup.appendChild(opt);
+                    }
+                    riskSelect.appendChild(optgroup);
+                }
+            }
+
+            // ===== ШАГИ (ТОЛЬКО 2) =====
+            function showStep(step) {
+                [step1, step2].forEach((el, idx) => {
+                    el.classList.toggle('active', idx + 1 === step);
+                });
+                resultContainer.classList.add('hidden');
+                resultContainer.innerHTML = '';
+                stepIndicator.textContent = 'Шаг ' + step + ' из 2';
+            }
+
+            function goToStep2() {
+                const riskId = riskSelect.value;
+                if (!riskId || !riskGroupMap[riskId]) {
+                    alert('Пожалуйста, выберите группу риска.');
+                    return;
+                }
+                selectedRisk = riskId;
+                showStep(2);
+            }
+
+            function goBackToStep1() {
+                riskSelect.value = selectedRisk || '';
+                showStep(1);
+                btnStep1.disabled = !riskSelect.value;
+            }
+
+            // ===== АВТОМАТИЧЕСКАЯ ПРОВЕРКА/ЭСКАЛАЦИЯ ГРУППЫ РИСКА ПО РЕАЛЬНЫМ ДАННЫМ ПАЦИЕНТА =====
+            // Раньше диабет/курение/САД/перенесённые ССЗ собирались, но НИКАК не влияли на выбор —
+            // группа риска бралась только из ручного выбора на Шаге 1. Теперь, если введённые данные
+            // указывают на более высокий риск, чем выбранная вручную группа, категория повышается
+            // автоматически (никогда не понижается автоматически — только вверх, из соображений безопасности).
+            function computeAutoRiskEscalation(manualRiskId, age, diabetes, smoking, sbp, cvd) {
+                const order = ['risk_primary_low', 'risk_primary_high', 'risk_secondary', 'risk_very_high'];
+                let idx = order.indexOf(manualRiskId);
+                if (idx === -1) idx = 0; // risk_familial обрабатывается отдельно ниже
+                let reasons = [];
+
+                if (cvd && cvd !== '0' && cvd !== 0) {
+                    // Перенесённый инфаркт/реваскуляризация/инсульт/ТИА/периферический атеросклероз —
+                    // это вторичная профилактика (очень высокий риск) по ESC/EAS 2019, вне зависимости
+                    // от того, какую группу выбрали на Шаге 1.
+                    if (idx < order.indexOf('risk_secondary')) {
+                        idx = order.indexOf('risk_secondary');
+                        reasons.push('Указано перенесённое ССЗ (инфаркт/инсульт/реваскуляризация/периферический атеросклероз) → вторичная профилактика, автоматически повышена группа риска.');
+                    }
+                }
+                if (diabetes === '1' || diabetes === 1) {
+                    if (cvd && cvd !== '0' && cvd !== 0) {
+                        if (idx < order.indexOf('risk_very_high')) {
+                            idx = order.indexOf('risk_very_high');
+                            reasons.push('Сахарный диабет + перенесённое ССЗ → очень высокий риск (ESC/EAS 2019).');
+                        }
+                    } else if (idx < order.indexOf('risk_primary_high')) {
+                        idx = order.indexOf('risk_primary_high');
+                        reasons.push('Сахарный диабет → минимум высокий риск даже без установленного ССЗ.');
+                    }
+                }
+                const majorFactors = (smoking === '1' ? 1 : 0) + (sbp >= 160 ? 1 : 0) + (age >= 65 ? 1 : 0);
+                if (majorFactors >= 2 && idx < order.indexOf('risk_primary_high')) {
+                    idx = order.indexOf('risk_primary_high');
+                    reasons.push('Сочетание ≥2 факторов риска (курение / САД≥160 / возраст≥65) → как минимум высокий риск первичной профилактики.');
+                }
+
+                return { riskId: order[idx], reasons: reasons, wasEscalated: reasons.length > 0 && order[idx] !== manualRiskId };
+            }
+
+            // ===== АВТОМАТИЧЕСКИЙ ПОДБОР =====
+            // exclude — множество id препаратов, которые нельзя предлагать (по взаимодействиям/безопасности)
+            function autoSelectDrug(riskIntensity, requiredReduction, exclude) {
+                exclude = exclude || new Set();
+                const pool = Object.keys(statinDatabase).filter(id => !exclude.has(id));
+                const candidates = pool.filter(id => statinDatabase[id].intensity === riskIntensity);
+                let selected = candidates.length > 0 ? candidates : pool;
+                if (selected.length === 0) selected = pool.length ? pool : Object.keys(statinDatabase);
+                selected.sort((a, b) => {
+                    const maxA = Math.max(...Object.values(statinDatabase[a].ldlReduction));
+                    const maxB = Math.max(...Object.values(statinDatabase[b].ldlReduction));
+                    return maxB - maxA;
+                });
+                for (const id of selected) {
+                    const d = statinDatabase[id];
+                    const maxRed = Math.max(...Object.values(d.ldlReduction));
+                    if (maxRed >= requiredReduction) return id;
+                }
+                return selected[0] || Object.keys(statinDatabase)[0];
+            }
+
+            // ===== ПОИСК ID ПРЕПАРАТА ПО АЛЬТЕРНАТИВЕ (сначала по имени, потом по классу) =====
+            function findDrugIdByAlternative(altName) {
+                // 1. Точное или частичное совпадение по имени
+                for (const [id, data] of Object.entries(statinDatabase)) {
+                    if (data.name.toLowerCase() === altName.toLowerCase() ||
+                        data.name.toLowerCase().includes(altName.toLowerCase())) {
+                        return id;
+                    }
+                }
+                // 2. Поиск по классу (например, "Ингибиторы PCSK9")
+                const altLower = altName.toLowerCase();
+                for (const [id, data] of Object.entries(statinDatabase)) {
+                    if (data.class.toLowerCase() === altLower ||
+                        data.class.toLowerCase().includes(altLower)) {
+                        return id;
+                    }
+                }
+                return null;
+            }
+
+            // ===== ФУНКЦИЯ РЕКОМЕНДАЦИЙ =====
+            function getRecommendations(overrideDrugId) {
+                // Проверка обязательных полей
+                const age = parseInt(ageInput.value);
+                const ldl = parseFloat(ldlInput.value);
+                if (isNaN(age) || age < 18 || isNaN(ldl) || ldl < 0.5) {
+                    alert('Пожалуйста, введите корректный возраст (≥18 лет) и уровень ЛПНП (≥0.5 ммоль/л).');
+                    return;
+                }
+
+                // ---- ЖЁСТКИЙ СТОП: беременность/лактация ----
+                // Статины (и большинство гиполипидемических препаратов из базы) КАТЕГОРИЧЕСКИ противопоказаны
+                // при беременности и лактации независимо от группы риска или уровня ЛПНП — это не предупреждение,
+                // а полная смена тактики.
+                if (pregnancySelect.value === '1') {
+                    resultContainer.innerHTML = `
+                        <div class="result-box">
+                            <div class="drug-name">⚠️ Статины и большинство гиполипидемических препаратов противопоказаны</div>
+                            <div class="drug-reason">Беременность / лактация указана в данных пациентки.</div>
+                            <div class="result-item"><strong>Что делать</strong><p>Медикаментозная гиполипидемическая терапия статинами, эзетимибом, фибратами и ингибиторами PCSK9 при беременности и грудном вскармливании не проводится (риск для плода/ребёнка). Показаны немедикаментозные меры (диета, физическая активность) и очная консультация акушера-гинеколога и кардиолога/липидолога для решения вопроса о временной отмене/паузе терапии и индивидуальной тактике.</p></div>
+                        </div>`;
+                    resultContainer.classList.remove('hidden');
+                    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+
+                let risk = riskGroupMap[selectedRisk];
+                if (!risk) {
+                    alert('Ошибка: группа риска не выбрана.');
+                    return;
+                }
+
+                // ---- АВТОМАТИЧЕСКАЯ ЭСКАЛАЦИЯ ГРУППЫ РИСКА ПО РЕАЛЬНЫМ ДАННЫМ ----
+                // Данные, ранее собиравшиеся, но не влиявшие ни на что: диабет, курение, САД, перенесённые ССЗ.
+                let riskEscalationNote = '';
+                const diabetesVal = diabetesSelect.value;
+                const smokingVal = smokingSelect.value;
+                const sbpVal = parseInt(sbpInput.value);
+                const cvdVal = cvdSelect.value;
+                if (selectedRisk !== 'risk_familial') {
+                    const escalation = computeAutoRiskEscalation(selectedRisk, age, diabetesVal, smokingVal, isNaN(sbpVal) ? 0 : sbpVal, cvdVal);
+                    if (escalation.wasEscalated) {
+                        risk = riskGroupMap[escalation.riskId];
+                        riskEscalationNote = `<div class="warning-block">📈 Группа риска автоматически повышена до «${risk.label}» на основании введённых данных: ${escalation.reasons.join(' ')}</div>`;
+                    }
+                } else if (cvdVal && cvdVal !== '0') {
+                    // Семейная ГХС + установленное ССЗ или иной большой фактор риска → цель ЛПНП <1.4, а не <1.8 (ESC/EAS 2019).
+                    risk = Object.assign({}, risk, { targetLDL: 1.4 });
+                    riskEscalationNote = `<div class="warning-block">📈 При семейной гиперхолестеринемии + перенесённом ССЗ целевой ЛПНП снижен до &lt;1.4 ммоль/л (очень высокий риск, ESC/EAS 2019) вместо &lt;1.8.</div>`;
+                }
+
+                let targetLDL = risk.targetLDL;
+                const currentLDL = ldl;
+                let requiredReduction = ((currentLDL - targetLDL) / currentLDL) * 100;
+                if (requiredReduction < 0) requiredReduction = 0;
+
+                // ---- ЖЁСТКИЙ СТОП: печень ----
+                // АЛТ/АСТ > 3 верхних границ нормы (условно >120 ед/л) — статины (и большинство гиполипидемических
+                // средств) противопоказаны при активном заболевании печени. Раньше это было просто текстовым
+                // предупреждением ПОД уже выбранным препаратом — теперь это меняет саму рекомендацию.
+                const altVal = parseInt(altInput.value);
+                if (!isNaN(altVal) && altVal > 120) {
+                    resultContainer.innerHTML = `
+                        <div class="result-box">
+                            <div class="drug-name">⚠️ Статинотерапия противопоказана на данный момент</div>
+                            <div class="drug-reason">АЛТ/АСТ ${altVal} ед/л — выше 3 верхних границ нормы, признак активного поражения печени.</div>
+                            <div class="result-item"><strong>Что делать</strong><p>Начинать или продолжать статинотерапию (а также большинство других гиполипидемических препаратов из базы) при таком уровне трансаминаз нельзя. Требуется дообследование и консультация гепатолога/терапевта для выяснения причины, с повторной оценкой липидного профиля и переносимости терапии после нормализации показателей печени.</p></div>
+                        </div>`;
+                    resultContainer.classList.remove('hidden');
+                    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+
+                // ---- ФИЛЬТРАЦИЯ КАНДИДАТОВ ПО ВЗАИМОДЕЙСТВИЯМ И ПОЧЕЧНОЙ ФУНКЦИИ ----
+                // Раньше опасное взаимодействие (например, циклоспорин) только дописывалось предупреждением
+                // под уже выбранным розувастатином/аторвастатином. Теперь такие препараты исключаются из
+                // автоподбора заранее, и предлагается реально совместимый вариант.
+                const interactionVal = interactionSelect.value;
+                const egfrVal = parseInt(egfrInput.value);
+                let exclude = new Set();
+                if (interactionVal === '2') {
+                    // Циклоспорин: розувастатин противопоказан, высокие дозы других статинов – высокий риск миопатии.
+                    // Наиболее совместимы правастатин/флувастатин в низких дозах.
+                    ['rosuvastatin', 'atorvastatin', 'simvastatin', 'lovastatin', 'pitavastatin',
+                     'atorvastatin_ezetimibe', 'rosuvastatin_ezetimibe'].forEach(id => exclude.add(id));
+                } else if (interactionVal === '3') {
+                    // Ингибиторы протеаз ВИЧ: аналогично, сильные ингибиторы CYP3A4 – предпочтительны правастатин/флувастатин/питавастатин.
+                    ['rosuvastatin', 'atorvastatin', 'simvastatin', 'lovastatin',
+                     'atorvastatin_ezetimibe', 'rosuvastatin_ezetimibe'].forEach(id => exclude.add(id));
+                }
+                if (!isNaN(egfrVal) && egfrVal < 30) {
+                    // Тяжёлая ХБП: фенофибрат противопоказан при СКФ<30.
+                    exclude.add('fenofibrate');
+                    exclude.add('gemfibrozil');
+                }
+
+                // Определяем препарат
+                let drugId = overrideDrugId;
+                if (overrideDrugId && exclude.has(overrideDrugId)) {
+                    riskEscalationNote += `<div class="warning-block">⚠️ Выбранная альтернатива обычно не совместима с указанными взаимодействиями/функцией почек — проверьте предупреждения ниже перед назначением.</div>`;
+                }
+                if (!drugId) {
+                    drugId = autoSelectDrug(risk.intensity, requiredReduction, exclude);
+                }
+                const drug = statinDatabase[drugId];
+                if (!drug) {
+                    alert('Ошибка: выбранный препарат не найден в базе. Пожалуйста, попробуйте снова.');
+                    return;
+                }
+                currentDrugId = drugId;
+
+                // Подбор дозы
+                const doseReductions = drug.ldlReduction;
+                let chosenDose = null, chosenReduction = null;
+                const sortedDoses = Object.keys(doseReductions).map(Number).sort((a, b) => a - b);
+                for (const dose of sortedDoses) {
+                    const red = doseReductions[dose];
+                    if (red >= requiredReduction) {
+                        chosenDose = dose;
+                        chosenReduction = red;
+                        break;
+                    }
+                }
+                if (chosenDose === null) {
+                    chosenDose = Math.max(...sortedDoses);
+                    chosenReduction = doseReductions[chosenDose];
+                }
+                if (chosenDose > drug.maxDose) {
+                    chosenDose = drug.maxDose;
+                    chosenReduction = doseReductions[chosenDose] || chosenReduction;
+                }
+
+                // ---- ПРИМЕНЕНИЕ ПОЧЕЧНОЙ ДОЗОВОЙ ПОПРАВКИ (не только текст, а реальный пересчёт дозы) ----
+                let renalCapNote = '';
+                if (!isNaN(egfrVal)) {
+                    if (drugId === 'rosuvastatin' && egfrVal < 30 && chosenDose > 20) {
+                        chosenDose = 20;
+                        chosenReduction = doseReductions[20];
+                        renalCapNote = `<div class="warning-block">🩺 СКФ ${egfrVal} мл/мин (&lt;30): доза розувастатина ограничена 20 мг (максимум при тяжёлой ХБП), стартовая доза — 5 мг.</div>`;
+                    } else if ((drugId === 'rosuvastatin' || drugId === 'pravastatin') && egfrVal < 60 && egfrVal >= 30) {
+                        renalCapNote = `<div class="warning-block">🩺 СКФ ${egfrVal} мл/мин (30–59): рекомендуется начинать с минимальной дозы и титровать осторожно, с контролем функции почек.</div>`;
+                    }
+                }
+
+                // ---- ЭСКАЛАЦИЯ ДО КОМБИНАЦИИ, ЕСЛИ ЦЕЛЬ НЕДОСТИЖИМА МОНОТЕРАПИЕЙ/ДВОЙНОЙ КОМБИНАЦИЕЙ ----
+                // Раньше при недостижимой цели (например, тяжёлая семейная ГХС) алгоритм молча показывал
+                // максимально возможную дозу выбранного препарата, не предупреждая, что реального целевого
+                // уровня она не достигнет и что по ESC/EAS в этом случае нужно ДОБАВЛЯТЬ ингибитор PCSK9,
+                // а не констатировать недостижимый результат как финальный.
+                let comboEscalationNote = '';
+                if (chosenReduction < requiredReduction - 0.5 && drug.class !== 'Ингибиторы PCSK9') {
+                    const expectedLDLwithoutPCSK9 = currentLDL * (1 - chosenReduction / 100);
+                    comboEscalationNote = `<div class="warning-block">📊 Даже на максимальной дозе «${drug.name}» ожидаемый ЛПНП (~${expectedLDLwithoutPCSK9.toFixed(2)} ммоль/л) выше цели ${targetLDL} ммоль/л. По ESC/EAS 2019 при недостижении цели на максимально переносимой дозе статина ± эзетимиба следующий шаг — добавление ингибитора PCSK9 (алирокумаб или эволокумаб) к текущей терапии, а не смена статина. Рассмотрите добавление ингибитора PCSK9.</div>`;
+                }
+
+                // Предупреждения
+                let warnings = [];
+                if (!isNaN(altVal) && altVal > 100) {
+                    warnings.push('⚠️ АЛТ/АСТ выше верхней границы нормы (но не более 3 норм) — требуется более частый контроль печёночных ферментов на фоне терапии.');
+                }
+                const interaction = parseInt(interactionSelect.value);
+                if (interaction === 1 && (drug.class === 'Статины' || drug.class.includes('Комбинация'))) {
+                    warnings.push('⚠️ Совместный приём с фибратами повышает риск миопатии. Рекомендуется мониторинг КФК.');
+                } else if (interaction === 2 && (drug.class === 'Статины' || drug.class.includes('Комбинация'))) {
+                    warnings.push('⚠️ Циклоспорин значительно повышает риск рабдомиолиза — препарат подобран с учётом этого ограничения; тем не менее рекомендован мониторинг КФК.');
+                } else if (interaction === 3 && (drug.class === 'Статины' || drug.class.includes('Комбинация'))) {
+                    warnings.push('⚠️ Ингибиторы протеаз (ВИЧ) увеличивают концентрацию статинов — препарат подобран с учётом этого ограничения; тем не менее рекомендован мониторинг КФК.');
+                } else if (interaction === 4) {
+                    warnings.push('⚠️ Статины могут усиливать эффект варфарина, необходим контроль МНО.');
+                }
+
+
+                const expectedLDL = currentLDL * (1 - chosenReduction / 100);
+                let doseText = chosenDose + ' мг ';
+                if (drug.class.includes('PCSK9')) doseText += 'подкожно 1 раз в 2 недели';
+                else if (drug.class === 'Фибраты') doseText += '1 раз в сутки';
+                else doseText += '1 раз в сутки';
+                let courseText = 'Длительно, под контролем липидного профиля и печёночных ферментов.';
+
+                let additionalInfo = riskEscalationNote + renalCapNote + comboEscalationNote + warnings.map(w => `<div class="warning-block">${w}</div>`).join('');
+
+                const sideEffects = drug.sideEffects;
+                const relief = drug.relief;
+                const alternatives = drug.alternatives || ['Нет данных'];
+                const liverWarn = drug.liverWarning;
+                const renalWarn = drug.renalAdjust;
+
+                // Генерация кликабельных альтернатив с поиском по имени или классу
+                let altHtml = '';
+                if (alternatives.length > 0 && !(alternatives.length === 1 && alternatives[0] === 'Нет данных')) {
+                    const altButtons = alternatives.map(altName => {
+                        const foundId = findDrugIdByAlternative(altName);
+                        if (foundId) {
+                            return `<button class="alt-btn" data-drug-id="${foundId}">${altName}</button>`;
+                        } else {
+                            return `<span style="background:rgba(255,255,255,0.04); padding:4px 16px; border-radius:40px; color:#8eb8d8;">${altName}</span>`;
+                        }
+                    }).join('');
+                    altHtml = `<div class="alternative-list">${altButtons}</div>`;
+                } else {
+                    altHtml = `<div class="alternative-list"><span style="background:rgba(255,255,255,0.04); padding:4px 16px; border-radius:40px; color:#8eb8d8;">Нет данных</span></div>`;
+                }
+
+                let html = `
+                        <div class="result-box">
+                            <div class="drug-name">${drug.name}</div>
+                            <div class="drug-reason">${drug.reason}</div>
+                            ${additionalInfo}
+                            <div class="result-item"><strong>🎯 Целевой ЛПНП</strong><p>${targetLDL} ммоль/л (группа: ${risk.label})</p></div>
+                            <div class="result-item"><strong>📊 Исходный ЛПНП</strong><p>${currentLDL.toFixed(2)} ммоль/л</p></div>
+                            <div class="result-item"><strong>💊 Рекомендуемая доза</strong><p>${doseText}</p><p style="margin-top:6px; color:#b0d0e8;"><strong>Ожидаемое снижение ЛПНП:</strong> ${chosenReduction}% (до ${expectedLDL.toFixed(2)} ммоль/л)</p></div>
+                            <div class="result-item"><strong>⏳ Продолжительность терапии</strong><p>${courseText}</p></div>
+                            <div class="result-item"><strong>⚠️ Побочные эффекты</strong><p>${sideEffects}</p></div>
+                            <div class="result-item"><strong>🛠 Как облегчить побочные эффекты</strong><p>${relief || 'Консультация врача при появлении мышечных болей или изменении печёночных проб.'}</p></div>
+                            ${liverWarn ? `<div class="result-item"><strong>⚠️ Предупреждение по печени</strong><p>${liverWarn}</p></div>` : ''}
+                            ${renalWarn ? `<div class="result-item"><strong>🩺 Коррекция при почечной недостаточности</strong><p>${renalWarn}</p></div>` : ''}
+                            <div class="result-item"><strong>🔄 Альтернативные препараты (при непереносимости)</strong>${altHtml}</div>
+                            <div class="result-item"><strong>💊 Лекарственные взаимодействия</strong><p>${drug.interactions || 'Не указаны.'}</p></div>
+                            <div style="margin-top:12px; color:#b0d0e8; font-size:0.85rem; border-top:1px solid rgba(255,255,255,0.05); padding-top:12px;">
+                                <strong>⚠️ Напоминание:</strong> Данный расчёт носит справочный характер. Окончательное решение о назначении и дозе принимает врач.
+                            </div>
+                        </div>
+                    `;
+
+                resultContainer.innerHTML = html;
+                resultContainer.classList.remove('hidden');
+                resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                // Навешиваем обработчики на кнопки альтернатив
+                document.querySelectorAll('.alt-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const drugId = this.dataset.drugId;
+                        if (drugId && statinDatabase[drugId]) {
+                            getRecommendations(drugId);
+                        } else {
+                            alert('Данный препарат не найден в базе.');
+                        }
+                    });
+                });
+            }
+
+            // ===== СПИСОК ПРЕПАРАТОВ =====
+            function renderStatinList() {
+                const search = searchStatin.value.toLowerCase().trim();
+                const intensity = filterIntensity.value;
+
+                let drugIds = Object.keys(statinDatabase);
+                if (intensity) {
+                    drugIds = drugIds.filter(id => statinDatabase[id].intensity === intensity);
+                }
+                if (search) {
+                    drugIds = drugIds.filter(id => statinDatabase[id].name.toLowerCase().includes(search));
+                }
+
+                drugIds.sort((a, b) => statinDatabase[a].name.localeCompare(statinDatabase[b].name));
+
+                if (drugIds.length === 0) {
+                    statinGridContainer.innerHTML =
+                        `<div style="grid-column:1/-1; text-align:center; color:#6a8fa8; padding:40px 0;">🔍 Ничего не найдено</div>`;
+                    listStats.textContent = 'Показано 0 из 0';
+                    return;
+                }
+
+                let html = '';
+                for (const id of drugIds) {
+                    const d = statinDatabase[id];
+                    const badge = d.intensity.charAt(0).toUpperCase() + d.intensity.slice(1) + ' интенсивность';
+                    const doseRange = d.doses.join(', ') + ' мг';
+                    html += `
+                            <div class="drug-card">
+                                <div class="name">${d.name}</div>
+                                <div class="class">${badge} • ${d.class}</div>
+                                <div class="desc">${d.reason.length > 110 ? d.reason.slice(0,110)+'…' : d.reason}</div>
+                                <div class="badge-group">
+                                    <span class="badge">💊 ${doseRange}</span>
+                                    <span class="badge">🎯 снижение до ${d.ldlReduction[Math.max(...Object.keys(d.ldlReduction).map(Number))]}%</span>
+                                    ${d.minAge ? `<span class="badge">⛔ с ${d.minAge} лет</span>` : ''}
+                                </div>
+                            </div>
+                        `;
+                }
+
+                statinGridContainer.innerHTML = html;
+                const total = Object.keys(statinDatabase).length;
+                listStats.textContent = `Показано ${drugIds.length} из ${total}`;
+            }
+
+            // ===== ОБРАБОТЧИКИ =====
+            riskSelect.addEventListener('change', function() {
+                btnStep1.disabled = !this.value;
+            });
+
+            btnStep1.addEventListener('click', goToStep2);
+            btnGetResult.addEventListener('click', function() {
+                getRecommendations();
+            });
+            btnBack.addEventListener('click', goBackToStep1);
+
+            searchStatin.addEventListener('input', renderStatinList);
+            filterIntensity.addEventListener('change', renderStatinList);
+
+            // ===== ИНИЦИАЛИЗАЦИЯ =====
+            populateRisks();
+            showStep(1);
+            btnStep1.disabled = true;
+            aboutCount.textContent = Object.keys(statinDatabase).length;
+            renderStatinList();
+
+            console.log('❤️ Статин-помощник загружен (2 шага, исправленные альтернативы). База содержит', Object.keys(statinDatabase).length, 'препаратов.');
+        })();
+    </script>
+</body>
+</html>

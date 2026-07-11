@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+    <title>Антибиотики • пошаговый подбор (исправленный)</title>
+    <style>
+        /* ===== БАЗОВЫЕ СТИЛИ (без изменений) ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0f2a3a, #051016);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 16px;
+        }
+
+        .card-3d {
+            max-width: 960px;
+            width: 100%;
+            background: rgba(22, 44, 62, 0.92);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 28px 24px 32px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card-3d:hover {
+            box-shadow: 0 40px 70px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+        }
+
+        /* ===== МЕНЮ ===== */
+        .nav-menu {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 60px;
+            padding: 10px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #b0d0e8;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.2px;
+            backdrop-filter: blur(2px);
+            flex: 0 1 auto;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.10);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.96);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(145deg, #1f6f9e, #0e4468);
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(0, 60, 120, 0.35);
+        }
+
+        .nav-btn .icon {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        /* ===== СТРАНИЦЫ ===== */
+        .page {
+            display: none;
+            animation: fadeSlide 0.35s ease forwards;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== СТИЛИ ДЛЯ СПИСКА ===== */
+        .list-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            align-items: center;
+        }
+
+        .list-controls input {
+            flex: 1 1 220px;
+            min-width: 140px;
+        }
+
+        .list-controls select {
+            flex: 0 1 180px;
+            min-width: 120px;
+        }
+
+        .drug-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .drug-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .drug-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+        }
+
+        .drug-grid::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+        }
+
+        .drug-card {
+            background: rgba(8, 28, 44, 0.75);
+            backdrop-filter: blur(2px);
+            border-radius: 20px;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        .drug-card:hover {
+            border-color: rgba(90, 159, 212, 0.3);
+            background: rgba(12, 36, 56, 0.85);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .drug-card .name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #c4e6ff;
+            margin-bottom: 4px;
+        }
+
+        .drug-card .class {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #7fb4d8;
+            margin-bottom: 6px;
+        }
+
+        .drug-card .desc {
+            font-size: 0.85rem;
+            color: #b0cee8;
+            line-height: 1.4;
+        }
+
+        .drug-card .badge-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .drug-card .badge {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            color: #8eb8d8;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .list-stats {
+            color: #6a8fa8;
+            font-size: 0.85rem;
+            margin-top: 14px;
+            text-align: right;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 12px;
+        }
+
+        /* ===== СТРАНИЦА "О ПРОГРАММЕ" ===== */
+        .about-content {
+            color: #dcebf5;
+            line-height: 1.7;
+        }
+
+        .about-content h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #c8e6ff, #8ac4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .about-content p {
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+        }
+
+        .about-content .highlight {
+            color: #8ac4ff;
+            font-weight: 500;
+        }
+
+        .about-content .disclaimer {
+            background: rgba(255, 200, 100, 0.06);
+            border-left: 4px solid #f0b84d;
+            padding: 14px 18px;
+            border-radius: 16px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #c8d8e8;
+        }
+
+        /* ===== СТАРЫЕ СТИЛИ (адаптированы) ===== */
+        .header-3d {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            gap: 10px;
+        }
+
+        .header-3d h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #c8e6ff, #8ac4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.3px;
+        }
+
+        .step-indicator {
+            color: #b0d0e8;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .step {
+            display: none;
+            animation: fadeSlide 0.3s ease forwards;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: #8eb8d8;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(8, 28, 44, 0.85);
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 60px;
+            color: #e8f2fa;
+            font-size: 1rem;
+            font-weight: 500;
+            appearance: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            transition: all 0.2s;
+            margin-bottom: 8px;
+            height: 60px;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2380b8e0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 18px center;
+            background-size: 18px;
+            padding-right: 48px;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            border-color: #5a9fd4;
+            box-shadow: 0 0 0 3px rgba(90, 159, 212, 0.25), 0 8px 20px rgba(0, 0, 0, 0.4);
+            background: rgba(12, 36, 56, 0.9);
+        }
+
+        select option {
+            background: #0f2a3c;
+            color: #dcecf5;
+            padding: 12px;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .row-2 {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .row-2>div {
+            flex: 1 1 140px;
+        }
+
+        .btn-primary,
+        .btn-back {
+            border: none;
+            color: white;
+            padding: 16px 20px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 10px;
+            width: 100%;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.3px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #1f6f9e, #0e4468);
+            box-shadow: 0 8px 24px rgba(0, 60, 120, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(145deg, #2a80b4, #11547a);
+            transform: scale(1.01);
+            box-shadow: 0 12px 32px rgba(0, 70, 140, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            margin-top: 6px;
+            font-size: 1rem;
+            border-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.01);
+        }
+
+        .btn-back:active {
+            transform: scale(0.97);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .result-box {
+            background: rgba(10, 32, 48, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 32px;
+            padding: 22px 20px 24px;
+            margin-top: 16px;
+            border-left: 5px solid #3d8ec9;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+        }
+
+        .result-box .drug-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c4e6ff, #8ac4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .result-box .drug-reason {
+            color: #b0cee8;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .result-item {
+            margin: 12px 0;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 20px;
+            border-left: 3px solid #4f9bcf;
+        }
+
+        .result-item strong {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #7fb4d8;
+            margin-bottom: 4px;
+        }
+
+        .result-item p {
+            margin: 0;
+            color: #dcebf5;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .alternative-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .alternative-list span {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: #b8d6ec;
+            font-size: 0.85rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footnote-3d {
+            margin-top: 24px;
+            text-align: right;
+            color: #6a8fa8;
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 14px;
+            letter-spacing: 0.3px;
+        }
+
+        .warning-block {
+            background: rgba(255, 200, 0, 0.08);
+            border-left: 4px solid #f0b84d;
+            padding: 10px 16px;
+            border-radius: 12px;
+            color: #e8d5a0;
+            margin: 8px 0;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .card-3d {
+                padding: 20px 16px 24px;
+                border-radius: 32px;
+            }
+            .header-3d h1 {
+                font-size: 1.6rem;
+            }
+            .step-indicator {
+                font-size: 0.75rem;
+                padding: 4px 12px;
+            }
+            select,
+            input,
+            .btn-primary,
+            .btn-back {
+                height: 56px;
+                font-size: 1rem;
+                padding: 12px 16px;
+            }
+            select {
+                padding-right: 44px;
+            }
+            .btn-primary,
+            .btn-back {
+                font-size: 1rem;
+            }
+            .result-box {
+                padding: 16px;
+            }
+            .result-box .drug-name {
+                font-size: 1.5rem;
+            }
+            .result-item {
+                padding: 10px 12px;
+            }
+            .nav-btn {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+                flex: 1 0 auto;
+                justify-content: center;
+            }
+            .nav-menu {
+                gap: 6px;
+            }
+            .drug-grid {
+                grid-template-columns: 1fr;
+                max-height: 320px;
+            }
+            .list-controls {
+                flex-direction: column;
+            }
+            .list-controls input,
+            .list-controls select {
+                flex: 1 1 100%;
+                width: 100%;
+                min-width: unset;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            .card-3d {
+                padding: 16px 12px 20px;
+                border-radius: 28px;
+            }
+            .header-3d h1 {
+                font-size: 1.3rem;
+            }
+            .step-indicator {
+                font-size: 0.7rem;
+                padding: 4px 10px;
+            }
+            select,
+            input,
+            .btn-primary,
+            .btn-back {
+                height: 52px;
+                font-size: 0.95rem;
+                padding: 10px 14px;
+                border-radius: 40px;
+            }
+            select {
+                background-size: 16px;
+                background-position: right 14px center;
+                padding-right: 38px;
+            }
+            .btn-primary,
+            .btn-back {
+                font-size: 0.95rem;
+            }
+            .row-2 {
+                gap: 12px;
+            }
+            .row-2>div {
+                flex: 1 1 100%;
+            }
+            .step-label {
+                font-size: 0.7rem;
+                margin-bottom: 8px;
+            }
+            .result-box {
+                padding: 14px;
+                border-radius: 24px;
+            }
+            .result-box .drug-name {
+                font-size: 1.3rem;
+            }
+            .result-item {
+                padding: 8px 10px;
+                margin: 8px 0;
+            }
+            .result-item p {
+                font-size: 0.85rem;
+            }
+            .alternative-list span {
+                font-size: 0.75rem;
+                padding: 2px 12px;
+            }
+            .nav-btn {
+                padding: 6px 12px;
+                font-size: 0.78rem;
+                gap: 4px;
+            }
+            .nav-btn .icon {
+                font-size: 1rem;
+            }
+            .drug-card .name {
+                font-size: 0.9rem;
+            }
+            .about-content h2 {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (hover: none) {
+            .btn-primary:hover,
+            .btn-back:hover,
+            .nav-btn:hover {
+                transform: none;
+            }
+            .drug-card:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-3d">
+
+        <!-- ===== ШАПКА ===== -->
+        <div class="header-3d">
+            <h1>💊 Антибот +</h1>
+            <span class="step-indicator" id="stepIndicator">Шаг 1 из 3</span>
+        </div>
+
+        <!-- ===== МЕНЮ ===== -->
+        <nav class="nav-menu">
+            <button class="nav-btn active" data-page="wizard">
+                <span class="icon">🧪</span> Подбор
+            </button>
+            <button class="nav-btn" data-page="list">
+                <span class="icon">📋</span> Список
+            </button>
+            <button class="nav-btn" data-page="about">
+                <span class="icon">ℹ️</span> О программе
+            </button>
+        </nav>
+
+        <!-- ===== СТРАНИЦА 1: ПОДБОР ===== -->
+        <div id="page-wizard" class="page active">
+            <div id="step1" class="step active">
+                <div class="step-label">🦠 Шаг 1 — Выберите заболевание</div>
+                <select id="diseaseSelect"><option value="">— выберите —</option></select>
+                <button class="btn-primary" id="btnStep1" disabled>Далее →</button>
+            </div>
+
+            <div id="step2" class="step">
+                <div class="step-label">💉 Шаг 2 — Рекомендуемые антибиотики</div>
+                <select id="drugSelect" disabled><option value="">— сначала выберите болезнь —</option></select>
+                <div class="btn-group">
+                    <button class="btn-primary" id="btnStep2" disabled>Далее →</button>
+                    <button class="btn-back" id="btnBack2">← Назад</button>
+                </div>
+            </div>
+
+            <div id="step3" class="step">
+                <div class="step-label">📏 Шаг 3 — Введите данные пациента</div>
+                <div class="row-2">
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">Возраст (лет)</label>
+                        <input type="number" id="ageInput" placeholder="например 35" min="0" max="120">
+                    </div>
+                    <div>
+                        <label style="color:#8eb8d8; font-size:0.8rem; display:block; margin-bottom:4px; font-weight:500;">Вес (кг)</label>
+                        <input type="number" id="weightInput" placeholder="например 70" min="2" max="300">
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-primary" id="btnGetResult">Получить рекомендации</button>
+                    <button class="btn-back" id="btnBack3">← Назад</button>
+                </div>
+            </div>
+
+            <div id="resultContainer" class="hidden" style="margin-top:16px;"></div>
+        </div>
+
+        <!-- ===== СТРАНИЦА 2: СПИСОК ===== -->
+        <div id="page-list" class="page">
+            <div class="step-label" style="margin-bottom:12px;">📋 Все антибиотики в базе</div>
+
+            <div class="list-controls">
+                <input type="text" id="searchDrug" placeholder="🔍 Поиск по названию..." style="height:50px; padding:12px 18px; margin:0;" />
+                <select id="filterClass" style="height:50px; padding:12px 18px; margin:0;">
+                    <option value="">Все классы</option>
+                    <option value="Пенициллины">Пенициллины</option>
+                    <option value="Цефалоспорины">Цефалоспорины</option>
+                    <option value="Макролиды">Макролиды</option>
+                    <option value="Тетрациклины">Тетрациклины</option>
+                    <option value="Фторхинолоны">Фторхинолоны</option>
+                    <option value="Аминогликозиды">Аминогликозиды</option>
+                    <option value="Карбапенемы">Карбапенемы</option>
+                    <option value="Другие">Другие</option>
+                </select>
+            </div>
+
+            <div id="drugGridContainer" class="drug-grid"></div>
+            <div class="list-stats" id="listStats">Показано 0 из 0</div>
+        </div>
+
+        <!-- ===== СТРАНИЦА 3: О ПРОГРАММЕ ===== -->
+        <div id="page-about" class="page">
+            <div class="about-content">
+                <h2>💊 Антибот +</h2>
+                <p>
+                    <span class="highlight">Интерактивный помощник</span> для первичного ознакомления с
+                    антибактериальной терапией. База содержит <span class="highlight" id="aboutCount">0</span>
+                    препаратов и охватывает более 30 нозологий.
+                </p>
+                <p>
+                    <strong>🧪 Как работает подбор:</strong><br />
+                    Вы выбираете заболевание → система предлагает антибиотики
+                    → вы выбираете препарат → вводите возраст и вес → получаете
+                    рекомендованную дозировку, курс, побочные эффекты и альтернативы.
+                </p>
+                <p>
+                    <strong>📋 Вкладка «Список»</strong> позволяет просмотреть все препараты,
+                    искать по названию и фильтровать по классу.
+                </p>
+                <div class="disclaimer">
+                    <strong>⚠️ Важное предупреждение</strong><br />
+                    Вся информация носит <strong>справочный</strong> характер и не заменяет
+                    консультацию врача. Назначение антибиотиков должно производиться
+                    исключительно специалистом на основании клинической картины,
+                    лабораторных данных и индивидуальных особенностей пациента.
+                </div>
+            </div>
+        </div>
+
+        <div class="footnote-3d">⚕️ Автор: Гуйжов Б (исправленная версия)</div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================================
+            //  1. ПОЛНАЯ БАЗА ДАННЫХ (с добавленными полями)
+            // ============================================================
+            const diseaseMap = {
+                // ЛОР-инфекции
+                'disease_otitis_externa': { label: 'Наружный отит', drugs: ['ciprofloxacin', 'levofloxacin',
+                        'amoxicillin_clav'
+                    ] },
+                'disease_sinusitis_chronic': { label: 'Хронический синусит', drugs: ['amoxicillin_clav', 'levofloxacin',
+                        'doxycycline', 'cefdinir', 'azithromycin'
+                    ] },
+                'disease_peritonsillar': { label: 'Перитонзиллярный абсцесс', drugs: ['penicillin', 'amoxicillin_clav',
+                        'clindamycin', 'ceftriaxone'
+                    ] },
+                // Дыхательные пути
+                'disease_copd_exacerbation': { label: 'Обострение ХОБЛ', drugs: ['amoxicillin', 'amoxicillin_clav',
+                        'levofloxacin', 'azithromycin', 'doxycycline'
+                    ] },
+                'disease_pneumonia_mild': { label: 'Внебольничная пневмония (лёгкая)', drugs: ['amoxicillin',
+                        'azithromycin', 'doxycycline', 'clarithromycin'
+                    ] },
+                'disease_pneumonia_severe': { label: 'Внебольничная пневмония (тяжёлая)', drugs: ['ceftriaxone',
+                        'levofloxacin', 'azithromycin', 'piperacillin_tazobactam'
+                    ] },
+                'disease_pneumonia_hospital': { label: 'Госпитальная пневмония', drugs: ['cefepime', 'meropenem',
+                        'vancomycin', 'levofloxacin', 'piperacillin_tazobactam'
+                    ] },
+                // Мочеполовая система
+                'disease_pyelonephritis_acute': { label: 'Острый пиелонефрит', drugs: ['ciprofloxacin', 'levofloxacin',
+                        'ceftriaxone', 'amikacin'
+                    ] },
+                'disease_epididymitis': { label: 'Эпидидимит', drugs: ['doxycycline', 'levofloxacin', 'ciprofloxacin',
+                        'ceftriaxone'
+                    ] },
+                'disease_orchiepididymitis': { label: 'Орхоэпидидимит', drugs: ['ceftriaxone', 'doxycycline',
+                        'levofloxacin'
+                    ] },
+                'disease_urethritis': { label: 'Уретрит', drugs: ['azithromycin', 'doxycycline', 'ceftriaxone'] },
+                'disease_gonorrhea': { label: 'Гонорея', drugs: ['ceftriaxone', 'azithromycin', 'ciprofloxacin'] },
+                'disease_chlamydia': { label: 'Хламидийная инфекция', drugs: ['azithromycin', 'doxycycline',
+                        'levofloxacin'
+                    ] },
+                // Заболевания простаты
+                'disease_prostatitis_acute': {
+                    label: 'Острый бактериальный простатит',
+                    drugs: ['ciprofloxacin', 'levofloxacin', 'ceftriaxone', 'amoxicillin_clav']
+                },
+                'disease_prostatitis_chronic': {
+                    label: 'Хронический бактериальный простатит',
+                    drugs: ['ciprofloxacin', 'levofloxacin', 'doxycycline']
+                },
+                // Кожа и мягкие ткани
+                'disease_erysipelas': { label: 'Рожистое воспаление', drugs: ['penicillin', 'amoxicillin', 'cephalexin',
+                        'clindamycin'
+                    ] },
+                'disease_skin_abscess': { label: 'Абсцесс кожи', drugs: ['clindamycin', 'cephalexin', 'dicloxacillin',
+                        'vancomycin'
+                    ] },
+                'disease_animal_bite': { label: 'Инфицированные укусы животных', drugs: ['amoxicillin_clav',
+                        'doxycycline', 'ceftriaxone'
+                    ] },
+                'disease_diabetic_foot': { label: 'Диабетическая стопа', drugs: ['piperacillin_tazobactam',
+                        'vancomycin', 'clindamycin', 'cefepime'
+                    ] },
+                // Желудочно-кишечный тракт
+                'disease_hpylori': { label: 'Helicobacter pylori', drugs: ['amoxicillin', 'clarithromycin',
+                        'metronidazole', 'tetracycline'
+                    ] },
+                'disease_diverticulitis': { label: 'Дивертикулит', drugs: ['ciprofloxacin', 'metronidazole',
+                        'amoxicillin_clav', 'piperacillin_tazobactam'
+                    ] },
+                'disease_intraabdominal': { label: 'Интраабдоминальные инфекции', drugs: ['piperacillin_tazobactam',
+                        'meropenem', 'metronidazole', 'ceftriaxone'
+                    ] },
+                // Стоматология
+                'disease_odontogenic_abscess': { label: 'Одонтогенный абсцесс', drugs: ['amoxicillin',
+                        'amoxicillin_clav', 'clindamycin', 'metronidazole'
+                    ] },
+                'disease_periodontitis': { label: 'Периодонтит', drugs: ['amoxicillin', 'metronidazole', 'doxycycline',
+                        'clindamycin'
+                    ] },
+                // Другие
+                'disease_lyme': { label: 'Болезнь Лайма', drugs: ['doxycycline', 'amoxicillin', 'ceftriaxone'] },
+                'disease_meningitis': { label: 'Менингит', drugs: ['ceftriaxone', 'vancomycin', 'meropenem',
+                        'ampicillin'
+                    ] },
+                'disease_sepsis': { label: 'Сепсис', drugs: ['meropenem', 'vancomycin', 'piperacillin_tazobactam',
+                        'cefepime'
+                    ] },
+                'disease_osteomyelitis': { label: 'Остеомиелит', drugs: ['vancomycin', 'ceftriaxone', 'clindamycin',
+                        'ciprofloxacin'
+                    ] }
+            };
+
+            const drugDatabase = {
+                // ---------- Пенициллины ----------
+                'penicillin': {
+                    name: 'Бензилпенициллин (пенициллин G)',
+                    class: 'Пенициллины',
+                    reason: 'Природный пенициллин, активен против стрептококков, менингококков, трепонем.',
+                    adultDailyDose: 5000,
+                    adultFrequency: 4,
+                    adultCourse: '7–10 дней',
+                    childDailyPerKg: 100,
+                    childFrequency: 4,
+                    childCourse: '7–10 дней',
+                    maxDaily: 12000,
+                    maxDailyChild: 20000, // для детей – условно
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Аллергические реакции, диарея, интерстициальный нефрит.',
+                    relief: 'При аллергии – немедленная отмена. При диарее – пробиотики.',
+                    alternatives: ['Амоксициллин', 'Цефалексин', 'Клиндамицин']
+                },
+                'amoxicillin': {
+                    name: 'Амоксициллин',
+                    class: 'Пенициллины',
+                    reason: 'Полусинтетический пенициллин широкого спектра. Препарат выбора при ангине, отите, синусите, пневмонии.',
+                    adultDailyDose: 1500,
+                    adultFrequency: 3,
+                    adultCourse: '5–10 дней',
+                    childDailyPerKg: 30,
+                    childFrequency: 3,
+                    childCourse: '5–10 дней',
+                    maxDaily: 1500,
+                    maxDailyChild: 2000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'При клиренсе креатинина < 30 мл/мин требуется коррекция дозы.',
+                    sideEffects: 'Сыпь, диарея, тошнота, аллергия, кандидоз.',
+                    relief: 'Приём с едой уменьшает диспепсию. При диарее – пробиотики.',
+                    alternatives: ['Амоксициллин+клавуланат', 'Цефалексин', 'Азитромицин']
+                },
+                'amoxicillin_clav': {
+                    name: 'Амоксициллин + клавулановая кислота',
+                    class: 'Пенициллины',
+                    reason: 'Защищённый пенициллин, активен против бета-лактамазных штаммов.',
+                    adultDailyDose: 1750,
+                    adultFrequency: 2,
+                    adultCourse: '7–10 дней',
+                    childDailyPerKg: 30,
+                    childFrequency: 3,
+                    childCourse: '7–10 дней',
+                    maxDaily: 2000,
+                    maxDailyChild: 2500,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Диарея, тошнота, сыпь, кандидоз, гепатотоксичность (редко).',
+                    relief: 'Принимать с едой. При диарее – пробиотики. При желтухе – отмена.',
+                    alternatives: ['Амоксициллин', 'Цефуроксим', 'Левофлоксацин']
+                },
+                'oxacillin': {
+                    name: 'Оксациллин',
+                    class: 'Пенициллины',
+                    reason: 'Пенициллиназоустойчивый пенициллин, активен против стафилококков (кроме MRSA).',
+                    adultDailyDose: 2000,
+                    adultFrequency: 4,
+                    adultCourse: '7–10 дней',
+                    childDailyPerKg: 50,
+                    childFrequency: 4,
+                    childCourse: '7–10 дней',
+                    maxDaily: 4000,
+                    maxDailyChild: 5000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Аллергия, диспепсия, нейтропения, интерстициальный нефрит.',
+                    relief: 'Принимать натощак. При аллергии – отмена.',
+                    alternatives: ['Диклоксациллин', 'Цефалексин', 'Ванкомицин']
+                },
+                'piperacillin_tazobactam': {
+                    name: 'Пиперациллин/тазобактам',
+                    class: 'Пенициллины',
+                    reason: 'Комбинация уреидопенициллина с ингибитором бета-лактамаз. Широкий спектр, включая синегнойную палочку.',
+                    adultDailyDose: 12000,
+                    adultFrequency: 4,
+                    adultCourse: '7–14 дней (в/в)',
+                    childDailyPerKg: 240,
+                    childFrequency: 4,
+                    childCourse: '7–14 дней (в/в)',
+                    maxDaily: 18000,
+                    maxDailyChild: 20000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция дозы при клиренсе креатинина < 40 мл/мин.',
+                    sideEffects: 'Аллергия, диарея, тошнота, тромбоцитопения.',
+                    relief: 'В/в введение. При аллергии – замена. Контроль печени и почек.',
+                    alternatives: ['Меропенем', 'Цефепим', 'Левофлоксацин']
+                },
+                'dicloxacillin': {
+                    name: 'Диклоксациллин',
+                    class: 'Пенициллины',
+                    reason: 'Пенициллиназоустойчивый пенициллин, эффективен при стафилококковых инфекциях кожи.',
+                    adultDailyDose: 2000,
+                    adultFrequency: 4,
+                    adultCourse: '7–10 дней',
+                    childDailyPerKg: 20,
+                    childFrequency: 4,
+                    childCourse: '7–10 дней',
+                    maxDaily: 2000,
+                    maxDailyChild: 3000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Аллергия, диспепсия, холестатическая желтуха, нейтропения.',
+                    relief: 'Приём натощак (за 1 ч до еды). При аллергии – замена. Контроль печени.',
+                    alternatives: ['Цефалексин', 'Клиндамицин', 'Ванкомицин']
+                },
+                // ---------- Цефалоспорины ----------
+                'cefazolin': {
+                    name: 'Цефазолин',
+                    class: 'Цефалоспорины',
+                    reason: 'Цефалоспорин I поколения, активен против стафилококков, стрептококков.',
+                    adultDailyDose: 3000,
+                    adultFrequency: 3,
+                    adultCourse: '7–10 дней (в/в или в/м)',
+                    childDailyPerKg: 50,
+                    childFrequency: 3,
+                    childCourse: '7–10 дней',
+                    maxDaily: 6000,
+                    maxDailyChild: 8000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция при почечной недостаточности.',
+                    sideEffects: 'Аллергия, диарея, транзиторное повышение ферментов печени.',
+                    relief: 'При аллергии – отмена. Контроль печени.',
+                    alternatives: ['Цефалексин', 'Оксациллин', 'Ванкомицин']
+                },
+                'ceftriaxone': {
+                    name: 'Цефтриаксон',
+                    class: 'Цефалоспорины',
+                    reason: 'Цефалоспорин III поколения, парентеральный. Широкий спектр, включая менингококки, гонококки.',
+                    adultDailyDose: 2000,
+                    adultFrequency: 1,
+                    adultCourse: '5–14 дней (в/в или в/м)',
+                    childDailyPerKg: 65,
+                    childFrequency: 1,
+                    childCourse: '5–14 дней',
+                    maxDaily: 4000,
+                    maxDailyChild: 5000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Не требует коррекции при почечной недостаточности (выводится с желчью).',
+                    sideEffects: 'Аллергия, диарея, транзиторное повышение печёночных ферментов.',
+                    relief: 'При аллергии – замена. При диарее – регидратация.',
+                    alternatives: ['Цефотаксим', 'Цефепим', 'Левофлоксацин']
+                },
+                'cefotaxime': {
+                    name: 'Цефотаксим',
+                    class: 'Цефалоспорины',
+                    reason: 'Цефалоспорин III поколения, применяется при тяжёлых инфекциях, включая менингит, сепсис.',
+                    adultDailyDose: 4000,
+                    adultFrequency: 4,
+                    adultCourse: '5–14 дней (в/в или в/м)',
+                    childDailyPerKg: 100,
+                    childFrequency: 4,
+                    childCourse: '5–14 дней',
+                    maxDaily: 8000,
+                    maxDailyChild: 10000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция дозы при клиренсе креатинина < 20 мл/мин.',
+                    sideEffects: 'Аллергия, диарея, повышение ферментов печени.',
+                    relief: 'При аллергии – отмена. Контроль печени.',
+                    alternatives: ['Цефтриаксон', 'Цефепим', 'Меропенем']
+                },
+                'cefepime': {
+                    name: 'Цефепим',
+                    class: 'Цефалоспорины',
+                    reason: 'Цефалоспорин IV поколения, активен против синегнойной палочки, энтеробактерий.',
+                    adultDailyDose: 4000,
+                    adultFrequency: 2,
+                    adultCourse: '7–14 дней (в/в)',
+                    childDailyPerKg: 100,
+                    childFrequency: 2,
+                    childCourse: '7–14 дней',
+                    maxDaily: 8000,
+                    maxDailyChild: 10000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция при почечной недостаточности.',
+                    sideEffects: 'Аллергия, диарея, нейротоксичность, нефротоксичность.',
+                    relief: 'Коррекция дозы при почечной недостаточности.',
+                    alternatives: ['Пиперациллин/тазобактам', 'Меропенем', 'Цефтазидим']
+                },
+                'cefixime': {
+                    name: 'Цефиксим',
+                    class: 'Цефалоспорины',
+                    reason: 'Цефалоспорин III поколения для приёма внутрь. Активен против гонококков, стрептококков, кишечной палочки.',
+                    adultDailyDose: 400,
+                    adultFrequency: 1,
+                    adultCourse: '5–7 дней',
+                    childDailyPerKg: 8,
+                    childFrequency: 1,
+                    childCourse: '5–7 дней',
+                    maxDaily: 400,
+                    maxDailyChild: 600,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция при почечной недостаточности.',
+                    sideEffects: 'Диарея, тошнота, аллергия, повышение печёночных ферментов.',
+                    relief: 'Приём с едой. При диарее – пробиотики.',
+                    alternatives: ['Цефуроксим', 'Амоксициллин', 'Левофлоксацин']
+                },
+                'cefdinir': {
+                    name: 'Цефдинир',
+                    class: 'Цефалоспорины',
+                    reason: 'Цефалоспорин III поколения для приёма внутрь, активен против грамположительных и грамотрицательных бактерий.',
+                    adultDailyDose: 600,
+                    adultFrequency: 2,
+                    adultCourse: '5–10 дней',
+                    childDailyPerKg: 14,
+                    childFrequency: 2,
+                    childCourse: '5–10 дней',
+                    maxDaily: 600,
+                    maxDailyChild: 800,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Диарея, тошнота, головная боль, вагинит.',
+                    relief: 'Принимать с едой. При диарее – пробиотики.',
+                    alternatives: ['Цефиксим', 'Амоксициллин', 'Левофлоксацин']
+                },
+                'ceftazidime': {
+                    name: 'Цефтазидим',
+                    class: 'Цефалоспорины',
+                    reason: 'Цефалоспорин III поколения с высокой активностью против синегнойной палочки и других грамотрицательных бактерий.',
+                    adultDailyDose: 2000,
+                    adultFrequency: 2,
+                    adultCourse: '7–14 дней (в/в или в/м)',
+                    childDailyPerKg: 50,
+                    childFrequency: 3,
+                    childCourse: '7–14 дней',
+                    maxDaily: 6000,
+                    maxDailyChild: 8000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция дозы при почечной недостаточности.',
+                    sideEffects: 'Аллергия, диарея, нейротоксичность, нефротоксичность, повышение печёночных ферментов.',
+                    relief: 'Коррекция дозы при почечной недостаточности. При аллергии – замена.',
+                    alternatives: ['Цефепим', 'Пиперациллин/тазобактам', 'Меропенем']
+                },
+                'cephalexin': {
+                    name: 'Цефалексин',
+                    class: 'Цефалоспорины',
+                    reason: 'Цефалоспорин I поколения, активен против стафилококков, стрептококков.',
+                    adultDailyDose: 2000,
+                    adultFrequency: 4,
+                    adultCourse: '7–10 дней',
+                    childDailyPerKg: 40,
+                    childFrequency: 4,
+                    childCourse: '7–10 дней',
+                    maxDaily: 4000,
+                    maxDailyChild: 5000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция при почечной недостаточности.',
+                    sideEffects: 'Аллергия, диарея, диспепсия, транзиторное повышение ферментов печени.',
+                    relief: 'Приём с едой. При диарее – пробиотики. При сыпи – отмена.',
+                    alternatives: ['Амоксициллин', 'Клиндамицин', 'Цефуроксим']
+                },
+                // ---------- Макролиды ----------
+                'azithromycin': {
+                    name: 'Азитромицин',
+                    class: 'Макролиды',
+                    reason: 'Макролид, активен против атипичных возбудителей (пневмококк, легионелла, хламидии, микоплазма).',
+                    adultDailyDose: 500,
+                    adultFrequency: 1,
+                    adultCourse: '3 дня',
+                    childDailyPerKg: 10,
+                    childFrequency: 1,
+                    childCourse: '3 дня',
+                    maxDaily: 500,
+                    maxDailyChild: 500,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Тошнота, диарея, боль в животе, головная боль; редко – удлинение QT.',
+                    relief: 'Приём с пищей уменьшает диспепсию. При диарее – регидратация, пробиотики.',
+                    alternatives: ['Эритромицин', 'Кларитромицин', 'Доксициклин']
+                },
+                'clarithromycin': {
+                    name: 'Кларитромицин',
+                    class: 'Макролиды',
+                    reason: 'Макролид, активен против H. pylori, атипичных возбудителей, стрептококков.',
+                    adultDailyDose: 1000,
+                    adultFrequency: 2,
+                    adultCourse: '7–14 дней',
+                    childDailyPerKg: 15,
+                    childFrequency: 2,
+                    childCourse: '7–10 дней',
+                    maxDaily: 1000,
+                    maxDailyChild: 1200,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Диспепсия, головная боль, изменение вкуса, удлинение QT.',
+                    relief: 'Принимать с едой. При диспепсии – антациды (не одновременно).',
+                    alternatives: ['Азитромицин', 'Эритромицин', 'Доксициклин']
+                },
+                'erythromycin': {
+                    name: 'Эритромицин',
+                    class: 'Макролиды',
+                    reason: 'Макролид первого поколения, применяется при инфекциях дыхательных путей, дифтерии, коклюше.',
+                    adultDailyDose: 2000,
+                    adultFrequency: 4,
+                    adultCourse: '7–10 дней',
+                    childDailyPerKg: 40,
+                    childFrequency: 4,
+                    childCourse: '7–10 дней',
+                    maxDaily: 2000,
+                    maxDailyChild: 2500,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Диспепсия, тошнота, диарея, холестаз, удлинение QT.',
+                    relief: 'Принимать с едой. При диспепсии – пробиотики.',
+                    alternatives: ['Кларитромицин', 'Азитромицин', 'Доксициклин']
+                },
+                // ---------- Тетрациклины ----------
+                'doxycycline': {
+                    name: 'Доксициклин',
+                    class: 'Тетрациклины',
+                    reason: 'Тетрациклин широкого спектра, активен против атипичных возбудителей, боррелий, риккетсий, хламидий.',
+                    adultDailyDose: 200,
+                    adultFrequency: 2,
+                    adultCourse: '7–10 дней',
+                    childDailyPerKg: 3,
+                    childFrequency: 2,
+                    childCourse: '≥8 лет: 7–10 дней',
+                    maxDaily: 200,
+                    maxDailyChild: 300,
+                    adultDailyPerKg: null,
+                    minAge: 8,
+                    renalWarning: null,
+                    sideEffects: 'Фотосенсибилизация, эзофагит, тошнота, диарея, кандидоз, изменение цвета зубов (у детей).',
+                    relief: 'Запивать большим количеством воды, не ложиться после приёма. Избегать солнца.',
+                    alternatives: ['Азитромицин', 'Левофлоксацин', 'Кларитромицин']
+                },
+                'minocycline': {
+                    name: 'Миноциклин',
+                    class: 'Тетрациклины',
+                    reason: 'Тетрациклин с высокой активностью против стафилококков, боррелий, акне.',
+                    adultDailyDose: 200,
+                    adultFrequency: 2,
+                    adultCourse: '7–14 дней',
+                    childDailyPerKg: 4,
+                    childFrequency: 2,
+                    childCourse: '≥8 лет: 7–14 дней',
+                    maxDaily: 200,
+                    maxDailyChild: 300,
+                    adultDailyPerKg: null,
+                    minAge: 8,
+                    renalWarning: null,
+                    sideEffects: 'Головокружение, вестибулярные нарушения, фотосенсибилизация, пигментация кожи.',
+                    relief: 'Принимать с едой. При головокружении – отмена.',
+                    alternatives: ['Доксициклин', 'Азитромицин', 'Кларитромицин']
+                },
+                'tetracycline': {
+                    name: 'Тетрациклин',
+                    class: 'Тетрациклины',
+                    reason: 'Тетрациклин широкого спектра, активен против многих бактерий, риккетсий, хламидий, микоплазм.',
+                    adultDailyDose: 1000,
+                    adultFrequency: 4,
+                    adultCourse: '7–14 дней',
+                    childDailyPerKg: 25,
+                    childFrequency: 4,
+                    childCourse: '≥8 лет: 7–14 дней',
+                    maxDaily: 1000,
+                    maxDailyChild: 1500,
+                    adultDailyPerKg: null,
+                    minAge: 8,
+                    renalWarning: null,
+                    sideEffects: 'Фотосенсибилизация, эзофагит, тошнота, диарея, изменение цвета зубов.',
+                    relief: 'Запивать большим количеством воды, не ложиться. Избегать солнца.',
+                    alternatives: ['Доксициклин', 'Азитромицин', 'Кларитромицин']
+                },
+                // ---------- Фторхинолоны ----------
+                'ciprofloxacin': {
+                    name: 'Ципрофлоксацин',
+                    class: 'Фторхинолоны',
+                    reason: 'Фторхинолон широкого спектра, активен против грамотрицательных бактерий, включая синегнойную палочку.',
+                    adultDailyDose: 1000,
+                    adultFrequency: 2,
+                    adultCourse: '5–14 дней',
+                    childDailyPerKg: null,
+                    childFrequency: null,
+                    childCourse: 'Не рекомендован до 18 лет',
+                    maxDaily: 1000,
+                    maxDailyChild: null,
+                    adultDailyPerKg: null,
+                    minAge: 18,
+                    renalWarning: 'Коррекция дозы при почечной недостаточности.',
+                    sideEffects: 'Тендинит, артралгия, тошнота, диарея, головокружение, фототоксичность.',
+                    relief: 'Избегать солнца, пить воду. При болях в сухожилиях – отмена.',
+                    alternatives: ['Левофлоксацин', 'Офлоксацин', 'Азитромицин']
+                },
+                'levofloxacin': {
+                    name: 'Левофлоксацин',
+                    class: 'Фторхинолоны',
+                    reason: 'Фторхинолон с высокой активностью против пневмококков, атипичных возбудителей, грамотрицательных бактерий.',
+                    adultDailyDose: 500,
+                    adultFrequency: 1,
+                    adultCourse: '5–14 дней',
+                    childDailyPerKg: null,
+                    childFrequency: null,
+                    childCourse: 'Не рекомендован детям до 18 лет',
+                    maxDaily: 750,
+                    maxDailyChild: null,
+                    adultDailyPerKg: null,
+                    minAge: 18,
+                    renalWarning: 'Коррекция дозы при почечной недостаточности.',
+                    sideEffects: 'Тендинит, разрыв сухожилий, тошнота, бессонница, головокружение, фотосенсибилизация.',
+                    relief: 'Избегать УФ-облучения. При болях в сухожилиях – отмена.',
+                    alternatives: ['Моксифлоксацин', 'Ципрофлоксацин', 'Азитромицин']
+                },
+                'moxifloxacin': {
+                    name: 'Моксифлоксацин',
+                    class: 'Фторхинолоны',
+                    reason: 'Фторхинолон IV поколения, активен против пневмококков, атипичных возбудителей, анаэробов.',
+                    adultDailyDose: 400,
+                    adultFrequency: 1,
+                    adultCourse: '7–14 дней',
+                    childDailyPerKg: null,
+                    childFrequency: null,
+                    childCourse: 'Противопоказан детям до 18 лет',
+                    maxDaily: 400,
+                    maxDailyChild: null,
+                    adultDailyPerKg: null,
+                    minAge: 18,
+                    renalWarning: null,
+                    sideEffects: 'Удлинение QT, тендинит, тошнота, диарея, головокружение.',
+                    relief: 'Избегать солнца. При болях в сухожилиях – отмена.',
+                    alternatives: ['Левофлоксацин', 'Ципрофлоксацин', 'Азитромицин']
+                },
+                'ofloxacin': {
+                    name: 'Офлоксацин',
+                    class: 'Фторхинолоны',
+                    reason: 'Фторхинолон, активен против грамотрицательных и грамположительных бактерий, включая хламидии, микоплазму.',
+                    adultDailyDose: 400,
+                    adultFrequency: 2,
+                    adultCourse: '7–10 дней',
+                    childDailyPerKg: null,
+                    childFrequency: null,
+                    childCourse: 'Не рекомендован детям до 18 лет',
+                    maxDaily: 400,
+                    maxDailyChild: null,
+                    adultDailyPerKg: null,
+                    minAge: 18,
+                    renalWarning: null,
+                    sideEffects: 'Тендинит, фотосенсибилизация, тошнота, головокружение.',
+                    relief: 'Избегать солнца. При болях в сухожилиях – отмена.',
+                    alternatives: ['Левофлоксацин', 'Ципрофлоксацин', 'Азитромицин']
+                },
+                // ---------- Аминогликозиды ----------
+                'gentamicin': {
+                    name: 'Гентамицин',
+                    class: 'Аминогликозиды',
+                    reason: 'Аминогликозид, активен против грамотрицательных бактерий, включая синегнойную палочку.',
+                    adultDailyDose: null, // рассчитываем по весу
+                    adultFrequency: 3,
+                    adultCourse: '7–10 дней (в/в или в/м)',
+                    childDailyPerKg: 6,
+                    childFrequency: 3,
+                    childCourse: '7–10 дней',
+                    maxDaily: 360,
+                    maxDailyChild: 400,
+                    adultDailyPerKg: 5, // 5 мг/кг/сут
+                    minAge: 0,
+                    renalWarning: 'Обязательный контроль уровня препарата в крови. Коррекция при почечной недостаточности.',
+                    sideEffects: 'Нефротоксичность, ототоксичность, нейромышечная блокада.',
+                    relief: 'Контроль уровня препарата в крови. При нефротоксичности – замена.',
+                    alternatives: ['Амикацин', 'Цефтазидим', 'Ципрофлоксацин']
+                },
+                'amikacin': {
+                    name: 'Амикацин',
+                    class: 'Аминогликозиды',
+                    reason: 'Аминогликозид широкого спектра, активен против грамотрицательных бактерий, включая синегнойную палочку и устойчивые штаммы.',
+                    adultDailyDose: null,
+                    adultFrequency: 1,
+                    adultCourse: '7–14 дней (в/в или в/м)',
+                    childDailyPerKg: 15,
+                    childFrequency: 1,
+                    childCourse: '7–14 дней',
+                    maxDaily: 1500,
+                    maxDailyChild: 1800,
+                    adultDailyPerKg: 15,
+                    minAge: 0,
+                    renalWarning: 'Обязательный контроль уровня препарата в крови. Коррекция при почечной недостаточности.',
+                    sideEffects: 'Нефротоксичность, ототоксичность, нейромышечная блокада.',
+                    relief: 'Контроль уровня препарата в крови. При нефротоксичности – замена.',
+                    alternatives: ['Гентамицин', 'Цефепим', 'Ципрофлоксацин']
+                },
+                // ---------- Карбапенемы ----------
+                'meropenem': {
+                    name: 'Меропенем',
+                    class: 'Карбапенемы',
+                    reason: 'Карбапенем широкого спектра, активен против большинства грамположительных и грамотрицательных бактерий, включая синегнойную палочку.',
+                    adultDailyDose: 3000,
+                    adultFrequency: 3,
+                    adultCourse: '7–14 дней (в/в)',
+                    childDailyPerKg: 60,
+                    childFrequency: 3,
+                    childCourse: '7–14 дней',
+                    maxDaily: 6000,
+                    maxDailyChild: 8000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция дозы при почечной недостаточности.',
+                    sideEffects: 'Аллергия, диарея, тошнота, головная боль, судороги.',
+                    relief: 'Коррекция дозы при почечной недостаточности.',
+                    alternatives: ['Имипенем', 'Пиперациллин/тазобактам', 'Цефепим']
+                },
+                'imipenem': {
+                    name: 'Имипенем/циластатин',
+                    class: 'Карбапенемы',
+                    reason: 'Карбапенем с ингибитором дегидропептидазы. Широкий спектр, применяется при тяжёлых инфекциях.',
+                    adultDailyDose: 2000,
+                    adultFrequency: 4,
+                    adultCourse: '7–14 дней (в/в)',
+                    childDailyPerKg: 60,
+                    childFrequency: 4,
+                    childCourse: '7–14 дней',
+                    maxDaily: 4000,
+                    maxDailyChild: 5000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция дозы при почечной недостаточности.',
+                    sideEffects: 'Аллергия, тошнота, судороги, диарея.',
+                    relief: 'Коррекция дозы при почечной недостаточности.',
+                    alternatives: ['Меропенем', 'Пиперациллин/тазобактам', 'Цефепим']
+                },
+                // ---------- Другие ----------
+                'metronidazole': {
+                    name: 'Метронидазол',
+                    class: 'Другие',
+                    reason: 'Антибактериальный и противопротозойный препарат, активен против анаэробов.',
+                    adultDailyDose: 1500,
+                    adultFrequency: 3,
+                    adultCourse: '7–10 дней',
+                    childDailyPerKg: 30,
+                    childFrequency: 3,
+                    childCourse: '7–10 дней',
+                    maxDaily: 2000,
+                    maxDailyChild: 2500,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Металлический привкус, тошнота, диарея, головная боль, нейротоксичность.',
+                    relief: 'Принимать с едой. Избегать алкоголя.',
+                    alternatives: ['Клиндамицин', 'Ванкомицин', 'Тигециклин']
+                },
+                'clindamycin': {
+                    name: 'Клиндамицин',
+                    class: 'Другие',
+                    reason: 'Линкозамид, активен против анаэробов, стафилококков (включая MRSA), стрептококков.',
+                    adultDailyDose: 1200,
+                    adultFrequency: 4,
+                    adultCourse: '7 дней',
+                    childDailyPerKg: 15,
+                    childFrequency: 4,
+                    childCourse: '7 дней',
+                    maxDaily: 1800,
+                    maxDailyChild: 2000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Диарея, псевдомембранозный колит, тошнота, сыпь, нарушение вкуса.',
+                    relief: 'При диарее – немедленная консультация. Пробиотики. При колите – отмена.',
+                    alternatives: ['Метронидазол', 'Ванкомицин', 'Линезолид']
+                },
+                'linezolid': {
+                    name: 'Линезолид',
+                    class: 'Другие',
+                    reason: 'Оксазолидинон, активен против грамположительных бактерий, включая MRSA и VRE.',
+                    adultDailyDose: 1200,
+                    adultFrequency: 2,
+                    adultCourse: '10–14 дней',
+                    childDailyPerKg: 20,
+                    childFrequency: 2,
+                    childCourse: '10–14 дней',
+                    maxDaily: 1200,
+                    maxDailyChild: 1500,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Миелосупрессия, нейропатия, диарея, тошнота.',
+                    relief: 'Контроль анализа крови. При миелосупрессии – отмена.',
+                    alternatives: ['Ванкомицин', 'Даптомицин', 'Телаванцин']
+                },
+                'daptomycin': {
+                    name: 'Даптомицин',
+                    class: 'Другие',
+                    reason: 'Липопептидный антибиотик, активен против грамположительных бактерий, включая MRSA, VRE.',
+                    adultDailyDose: null,
+                    adultFrequency: 1,
+                    adultCourse: '7–14 дней (в/в)',
+                    childDailyPerKg: 10,
+                    childFrequency: 1,
+                    childCourse: '7–14 дней (в/в)',
+                    maxDaily: 500,
+                    maxDailyChild: 600,
+                    adultDailyPerKg: 4, // 4-6 мг/кг
+                    minAge: 0,
+                    renalWarning: 'Коррекция дозы при почечной недостаточности.',
+                    sideEffects: 'Миопатия, рабдомиолиз, тошнота, диарея.',
+                    relief: 'Контроль уровня КФК. При болях в мышцах – отмена.',
+                    alternatives: ['Линезолид', 'Ванкомицин', 'Телаванцин']
+                },
+                'fosfomycin': {
+                    name: 'Фосфомицин',
+                    class: 'Другие',
+                    reason: 'Антибиотик широкого спектра, применяется при инфекциях мочевыводящих путей (однократно) и системных инфекциях (в/в).',
+                    adultDailyDose: 3000,
+                    adultFrequency: 1,
+                    adultCourse: '1 день (для ИМП) или 5–7 дней (в/в)',
+                    childDailyPerKg: 50,
+                    childFrequency: 1,
+                    childCourse: '1 день (для ИМП)',
+                    maxDaily: 3000,
+                    maxDailyChild: 3500,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Диарея, тошнота, головная боль, кандидоз.',
+                    relief: 'Принимать натощак. При диарее – пробиотики.',
+                    alternatives: ['Нитрофурантоин', 'Ципрофлоксацин', 'Триметоприм/сульфаметоксазол']
+                },
+                'tigecycline': {
+                    name: 'Тигециклин',
+                    class: 'Другие',
+                    reason: 'Глицилциклин, активен против многих грамположительных, грамотрицательных, анаэробов, включая MRSA, VRE.',
+                    adultDailyDose: 200,
+                    adultFrequency: 2,
+                    adultCourse: '7–14 дней (в/в)',
+                    childDailyPerKg: 4,
+                    childFrequency: 2,
+                    childCourse: '≥8 лет: 7–14 дней',
+                    maxDaily: 200,
+                    maxDailyChild: 300,
+                    adultDailyPerKg: null,
+                    minAge: 8,
+                    renalWarning: null,
+                    sideEffects: 'Тошнота, рвота, диарея, повышение печёночных ферментов.',
+                    relief: 'При тошноте – противорвотные. Контроль печени.',
+                    alternatives: ['Меропенем', 'Пиперациллин/тазобактам', 'Метронидазол']
+                },
+                'rifaximin': {
+                    name: 'Рифаксимин',
+                    class: 'Другие',
+                    reason: 'Рифамицин, невсасывающийся антибиотик, применяется при диарее путешественников, печёночной энцефалопатии.',
+                    adultDailyDose: 800,
+                    adultFrequency: 2,
+                    adultCourse: '3–7 дней',
+                    childDailyPerKg: null,
+                    childFrequency: null,
+                    childCourse: 'Нет стандартной педиатрической дозы',
+                    maxDaily: 800,
+                    maxDailyChild: null,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Вздутие, тошнота, головная боль, сыпь.',
+                    relief: 'Принимать с едой. При аллергии – отмена.',
+                    alternatives: ['Метронидазол', 'Ванкомицин', 'Неомицин']
+                },
+                'rifampicin': {
+                    name: 'Рифампицин',
+                    class: 'Другие',
+                    reason: 'Рифамицин, активен против микобактерий, некоторых грамположительных бактерий.',
+                    adultDailyDose: 600,
+                    adultFrequency: 1,
+                    adultCourse: 'длительно (в комбинации)',
+                    childDailyPerKg: 10,
+                    childFrequency: 1,
+                    childCourse: 'длительно',
+                    maxDaily: 600,
+                    maxDailyChild: 800,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: null,
+                    sideEffects: 'Окрашивание мочи, слёз, пота в оранжевый цвет, гепатотоксичность, аллергия.',
+                    relief: 'Принимать натощак. Контроль печени. Предупредить о цвете выделений.',
+                    alternatives: ['Рифабутин', 'Кларитромицин', 'Азитромицин']
+                },
+                'telavancin': {
+                    name: 'Телаванцин',
+                    class: 'Другие',
+                    reason: 'Липогликопептид, активен против MRSA, VRE. Применяется при инфекциях кожи и мягких тканей, госпитальной пневмонии.',
+                    adultDailyDose: null,
+                    adultFrequency: 1,
+                    adultCourse: '7–14 дней (в/в)',
+                    childDailyPerKg: null,
+                    childFrequency: null,
+                    childCourse: 'Не рекомендован детям',
+                    maxDaily: 750,
+                    maxDailyChild: null,
+                    adultDailyPerKg: 10, // 10 мг/кг/сут
+                    minAge: 18,
+                    renalWarning: 'Коррекция дозы при почечной недостаточности.',
+                    sideEffects: 'Нефротоксичность, тошнота, диарея, головокружение.',
+                    relief: 'Контроль почек. При нефротоксичности – замена.',
+                    alternatives: ['Ванкомицин', 'Линезолид', 'Даптомицин']
+                },
+                'vancomycin': {
+                    name: 'Ванкомицин (в/в)',
+                    class: 'Другие',
+                    reason: 'Гликопептид, активен против MRSA, энтерококков, используется при тяжёлых инфекциях.',
+                    adultDailyDose: null,
+                    adultFrequency: 2,
+                    adultCourse: '7–14 дней (в/в)',
+                    childDailyPerKg: 15,
+                    childFrequency: 2,
+                    childCourse: '7–14 дней',
+                    maxDaily: 2000,
+                    maxDailyChild: 2500,
+                    adultDailyPerKg: 15,
+                    minAge: 0,
+                    renalWarning: 'Обязательный контроль уровня препарата в крови. Коррекция при почечной недостаточности.',
+                    sideEffects: 'Нефротоксичность, ототоксичность, синдром красного человека, тромбофлебит.',
+                    relief: 'Медленное в/в введение. Контроль уровня препарата в крови.',
+                    alternatives: ['Линезолид', 'Телаванцин', 'Даптомицин']
+                },
+                'nitrofurantoin': {
+                    name: 'Нитрофурантоин',
+                    class: 'Другие',
+                    reason: 'Концентрируется в моче, активен против E. coli, энтерококков.',
+                    adultDailyDose: 200,
+                    adultFrequency: 2,
+                    adultCourse: '5–7 дней',
+                    childDailyPerKg: 6,
+                    childFrequency: 4,
+                    childCourse: '5–7 дней',
+                    maxDaily: 400,
+                    maxDailyChild: 500,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Противопоказан при клиренсе креатинина < 60 мл/мин.',
+                    sideEffects: 'Тошнота, рвота, головная боль, лёгочный фиброз, периферическая нейропатия.',
+                    relief: 'Принимать с едой. При лёгочных симптомах – отмена.',
+                    alternatives: ['Триметоприм/сульфаметоксазол', 'Фосфомицин', 'Ципрофлоксацин']
+                },
+                'trimethoprim': {
+                    name: 'Ко-тримоксазол (Триметоприм/Сульфаметоксазол)',
+                    class: 'Другие',
+                    reason: 'Комбинация, активна против E. coli, Klebsiella, Proteus.',
+                    adultDailyDose: 1600,
+                    adultFrequency: 2,
+                    adultCourse: '3–10 дней',
+                    childDailyPerKg: 40,
+                    childFrequency: 2,
+                    childCourse: '3–10 дней',
+                    maxDaily: 1600,
+                    maxDailyChild: 2000,
+                    adultDailyPerKg: null,
+                    minAge: 0,
+                    renalWarning: 'Коррекция дозы при почечной недостаточности.',
+                    sideEffects: 'Кожные сыпи, фотосенсибилизация, тошнота, анемия, гиперкалиемия, кристаллурия.',
+                    relief: 'Пить много воды. При сыпи – отмена. Контроль калия и креатинина.',
+                    alternatives: ['Нитрофурантоин', 'Ципрофлоксацин', 'Амоксициллин']
+                }
+            };
+
+            // ============================================================
+            //  2. ДОМ-ЭЛЕМЕНТЫ
+            // ============================================================
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const step3 = document.getElementById('step3');
+            const resultContainer = document.getElementById('resultContainer');
+            const stepIndicator = document.getElementById('stepIndicator');
+
+            const diseaseSelect = document.getElementById('diseaseSelect');
+            const drugSelect = document.getElementById('drugSelect');
+            const ageInput = document.getElementById('ageInput');
+            const weightInput = document.getElementById('weightInput');
+
+            const btnStep1 = document.getElementById('btnStep1');
+            const btnStep2 = document.getElementById('btnStep2');
+            const btnGetResult = document.getElementById('btnGetResult');
+            const btnBack2 = document.getElementById('btnBack2');
+            const btnBack3 = document.getElementById('btnBack3');
+
+            const searchDrug = document.getElementById('searchDrug');
+            const filterClass = document.getElementById('filterClass');
+            const drugGridContainer = document.getElementById('drugGridContainer');
+            const listStats = document.getElementById('listStats');
+            const aboutCount = document.getElementById('aboutCount');
+
+            let selectedDisease = null;
+            let selectedDrug = null;
+
+            // ============================================================
+            //  3. НАВИГАЦИЯ ПО СТРАНИЦАМ
+            // ============================================================
+            const navBtns = document.querySelectorAll('.nav-btn');
+            const pages = {
+                wizard: document.getElementById('page-wizard'),
+                list: document.getElementById('page-list'),
+                about: document.getElementById('page-about')
+            };
+
+            function switchPage(pageId) {
+                Object.values(pages).forEach(p => p.classList.remove('active'));
+                if (pages[pageId]) pages[pageId].classList.add('active');
+                navBtns.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.page === pageId);
+                });
+                if (pageId === 'list') renderDrugList();
+                if (pageId === 'about') {
+                    aboutCount.textContent = Object.keys(drugDatabase).length;
+                }
+                if (pageId !== 'wizard') {
+                    resultContainer.classList.add('hidden');
+                    resultContainer.innerHTML = '';
+                }
+            }
+
+            navBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    if (page) switchPage(page);
+                });
+            });
+
+            // ============================================================
+            //  4. ФУНКЦИИ WIZARD
+            // ============================================================
+            function populateDiseases() {
+                diseaseSelect.innerHTML = '<option value="">— выберите —</option>';
+                const categories = {
+                    'ЛОР-инфекции': ['disease_otitis_externa', 'disease_sinusitis_chronic',
+                        'disease_peritonsillar'
+                    ],
+                    'Дыхательные пути': ['disease_copd_exacerbation', 'disease_pneumonia_mild',
+                        'disease_pneumonia_severe', 'disease_pneumonia_hospital'
+                    ],
+                    'Мочеполовая система': ['disease_pyelonephritis_acute', 'disease_epididymitis',
+                        'disease_orchiepididymitis', 'disease_urethritis', 'disease_gonorrhea',
+                        'disease_chlamydia'
+                    ],
+                    'Заболевания простаты': ['disease_prostatitis_acute', 'disease_prostatitis_chronic'],
+                    'Кожа и мягкие ткани': ['disease_erysipelas', 'disease_skin_abscess', 'disease_animal_bite',
+                        'disease_diabetic_foot'
+                    ],
+                    'Желудочно-кишечный тракт': ['disease_hpylori', 'disease_diverticulitis',
+                        'disease_intraabdominal'
+                    ],
+                    'Стоматология': ['disease_odontogenic_abscess', 'disease_periodontitis'],
+                    'Другие': ['disease_lyme', 'disease_meningitis', 'disease_sepsis', 'disease_osteomyelitis']
+                };
+                for (const [category, ids] of Object.entries(categories)) {
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = category;
+                    for (const id of ids) {
+                        const data = diseaseMap[id];
+                        if (!data) continue;
+                        const opt = document.createElement('option');
+                        opt.value = id;
+                        opt.textContent = data.label;
+                        optgroup.appendChild(opt);
+                    }
+                    diseaseSelect.appendChild(optgroup);
+                }
+            }
+
+            function showStep(step) {
+                [step1, step2, step3].forEach((el, idx) => {
+                    el.classList.toggle('active', idx + 1 === step);
+                });
+                resultContainer.classList.add('hidden');
+                resultContainer.innerHTML = '';
+                stepIndicator.textContent = `Шаг ${step} из 3`;
+            }
+
+            function goToStep2() {
+                const diseaseId = diseaseSelect.value;
+                if (!diseaseId || !diseaseMap[diseaseId]) {
+                    alert('Пожалуйста, выберите заболевание.');
+                    return;
+                }
+                selectedDisease = diseaseId;
+                const drugIds = diseaseMap[diseaseId].drugs;
+                drugSelect.innerHTML = '<option value="">— выберите антибиотик —</option>';
+                drugSelect.disabled = false;
+                for (const id of drugIds) {
+                    const drug = drugDatabase[id];
+                    if (!drug) continue;
+                    const opt = document.createElement('option');
+                    opt.value = id;
+                    opt.textContent = drug.name;
+                    drugSelect.appendChild(opt);
+                }
+                drugSelect.value = '';
+                btnStep2.disabled = true;
+                showStep(2);
+            }
+
+            function goToStep3() {
+                const drugId = drugSelect.value;
+                if (!drugId || !drugDatabase[drugId]) {
+                    alert('Пожалуйста, выберите антибиотик.');
+                    return;
+                }
+                selectedDrug = drugId;
+                showStep(3);
+            }
+
+            function goBackToStep1() {
+                diseaseSelect.value = selectedDisease || '';
+                drugSelect.disabled = true;
+                drugSelect.innerHTML = '<option value="">— сначала выберите болезнь —</option>';
+                btnStep2.disabled = true;
+                showStep(1);
+                btnStep1.disabled = !diseaseSelect.value;
+            }
+
+            function goBackToStep2() {
+                diseaseSelect.value = selectedDisease || '';
+                const diseaseId = selectedDisease;
+                if (diseaseId && diseaseMap[diseaseId]) {
+                    const drugIds = diseaseMap[diseaseId].drugs;
+                    drugSelect.innerHTML = '<option value="">— выберите антибиотик —</option>';
+                    drugSelect.disabled = false;
+                    for (const id of drugIds) {
+                        const drug = drugDatabase[id];
+                        if (!drug) continue;
+                        const opt = document.createElement('option');
+                        opt.value = id;
+                        opt.textContent = drug.name;
+                        drugSelect.appendChild(opt);
+                    }
+                    if (selectedDrug && drugIds.includes(selectedDrug)) {
+                        drugSelect.value = selectedDrug;
+                        btnStep2.disabled = false;
+                    } else {
+                        drugSelect.value = '';
+                        btnStep2.disabled = true;
+                    }
+                } else {
+                    drugSelect.disabled = true;
+                    drugSelect.innerHTML = '<option value="">— сначала выберите болезнь —</option>';
+                    btnStep2.disabled = true;
+                }
+                showStep(2);
+            }
+
+            // ============================================================
+            //  5. ОСНОВНАЯ ФУНКЦИЯ ПОЛУЧЕНИЯ РЕКОМЕНДАЦИЙ (исправленная)
+            // ============================================================
+            function getRecommendations() {
+                const age = parseInt(ageInput.value);
+                const weight = parseFloat(weightInput.value);
+                if (isNaN(age) || age < 0 || isNaN(weight) || weight < 2) {
+                    alert('Введите корректные возраст (лет) и вес (кг).');
+                    return;
+                }
+
+                const drug = drugDatabase[selectedDrug];
+                if (!drug) {
+                    alert('Ошибка: препарат не найден.');
+                    return;
+                }
+
+                const isAdult = age >= 18;
+                let doseText = '';
+                let courseText = '';
+                let warningHtml = '';
+
+                // ---- 1. Проверка возрастных ограничений (minAge) ----
+                if (!isAdult && drug.minAge && age < drug.minAge) {
+                    // Выводим предупреждение и блокируем расчёт
+                    const alternatives = drug.alternatives || ['Нет данных'];
+                    let html = `
+                            <div class="result-box">
+                                <div class="drug-name">${drug.name}</div>
+                                <div class="drug-reason">${drug.reason}</div>
+                                <div class="result-item" style="border-left-color: #e3636b;">
+                                    <strong>⚠️ Возрастное ограничение</strong>
+                                    <p>Препарат противопоказан детям младше ${drug.minAge} лет.</p>
+                                    <p style="margin-top:6px; color:#b0d0e8;"><strong>Курс лечения:</strong> ${drug.childCourse || drug.adultCourse || 'не указан'}</p>
+                                </div>
+                                <div class="result-item">
+                                    <strong>🔄 Рекомендуемые альтернативы (требуют консультации врача)</strong>
+                                    <div class="alternative-list">
+                                        ${alternatives.map(alt => `<span>${alt}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    resultContainer.innerHTML = html;
+                    resultContainer.classList.remove('hidden');
+                    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+
+                // ---- 2. Расчёт дозы ----
+                let dailyDose = null;
+                let frequency = null;
+                let maxDailyLimit = null;
+                let isWeightBased = false;
+
+                if (isAdult) {
+                    // Взрослый: если есть adultDailyPerKg – рассчитываем по весу
+                    if (drug.adultDailyPerKg !== null && drug.adultDailyPerKg > 0) {
+                        dailyDose = drug.adultDailyPerKg * weight;
+                        isWeightBased = true;
+                        frequency = drug.adultFrequency;
+                        maxDailyLimit = drug.maxDaily || null;
+                    } else if (drug.adultDailyDose !== null && drug.adultDailyDose > 0) {
+                        dailyDose = drug.adultDailyDose;
+                        frequency = drug.adultFrequency;
+                        maxDailyLimit = drug.maxDaily || null;
+                    } else {
+                        doseText = drug.adultCourse || 'Дозировка определяется индивидуально врачом';
+                        courseText = drug.adultCourse || 'не указан';
+                    }
+                } else {
+                    // Ребёнок: используем childDailyPerKg
+                    if (drug.childDailyPerKg !== null && drug.childDailyPerKg > 0) {
+                        dailyDose = drug.childDailyPerKg * weight;
+                        isWeightBased = true;
+                        frequency = drug.childFrequency;
+                        maxDailyLimit = drug.maxDailyChild || null; // используем детский лимит
+                    } else {
+                        // Если нет детской дозировки – выводим, что нет данных
+                        doseText = drug.childCourse || 'Дозировка для детей не определена, требуется консультация врача';
+                        courseText = drug.childCourse || 'не указан';
+                    }
+                }
+
+                // ---- 3. Коррекция по maxDaily (только если dailyDose рассчитан) ----
+                if (dailyDose !== null && maxDailyLimit !== null && maxDailyLimit > 0 && dailyDose > maxDailyLimit) {
+                    dailyDose = maxDailyLimit;
+                    warningHtml +=
+                        `<div class="warning-block">⚠️ Доза скорректирована до максимальной суточной (${maxDailyLimit} мг) во избежание передозировки.</div>`;
+                }
+
+                // ---- 4. Формирование строки дозировки ----
+                if (dailyDose !== null && dailyDose > 0) {
+                    if (frequency !== null && frequency > 0) {
+                        const singleDose = dailyDose / frequency;
+                        let doseDesc = isWeightBased ? ` (расчёт по весу: ${isAdult ? drug.adultDailyPerKg : drug.childDailyPerKg} мг/кг × ${weight} кг)` :
+                            '';
+                        doseText =
+                            `${Math.round(singleDose)} мг ${frequency} раз(а) в день (суточная доза ${Math.round(dailyDose)} мг)${doseDesc}`;
+                        if (maxDailyLimit && dailyDose === maxDailyLimit) {
+                            doseText += ` (скорректировано до макс. суточной ${maxDailyLimit} мг)`;
+                        }
+                    } else {
+                        // Частота не указана – выводим только суточную
+                        doseText =
+                            `${Math.round(dailyDose)} мг в сутки (кратность приёма не указана, уточните у врача)`;
+                    }
+                } else {
+                    // Если доза не была рассчитана – используем строки из базы
+                    doseText = drug.adultCourse || 'Дозировка определяется индивидуально врачом';
+                }
+
+                // ---- 5. Курс лечения ----
+                courseText = isAdult ? (drug.adultCourse || 'не указан') : (drug.childCourse || drug.adultCourse || 'не указан');
+
+                // ---- 6. Предупреждение о почечной недостаточности ----
+                if (drug.renalWarning) {
+                    warningHtml += `<div class="warning-block">🩺 ${drug.renalWarning}</div>`;
+                }
+
+                // ---- 7. Побочные эффекты и альтернативы ----
+                const alternatives = drug.alternatives || ['Нет данных'];
+
+                let html = `
+                        <div class="result-box">
+                            <div class="drug-name">${drug.name}</div>
+                            <div class="drug-reason">${drug.reason}</div>
+                            ${warningHtml}
+                            <div class="result-item">
+                                <strong>💊 Режим дозирования</strong>
+                                <p>${doseText}</p>
+                                <p style="margin-top:6px; color:#b0d0e8;"><strong>Курс лечения:</strong> ${courseText}</p>
+                            </div>
+                            <div class="result-item">
+                                <strong>⚠️ Побочные эффекты</strong>
+                                <p>${drug.sideEffects}</p>
+                            </div>
+                            <div class="result-item">
+                                <strong>🛠 Как облегчить побочные эффекты</strong>
+                                <p>${drug.relief || 'Стандартные меры: регидратация, пробиотики, консультация врача.'}</p>
+                            </div>
+                            <div class="result-item">
+                                <strong>🔄 Альтернативные препараты (при непереносимости)</strong>
+                                <p>Рассмотрите замену на один из следующих (после консультации с врачом):</p>
+                                <div class="alternative-list">
+                                    ${alternatives.map(alt => `<span>${alt}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                resultContainer.innerHTML = html;
+                resultContainer.classList.remove('hidden');
+                resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // ============================================================
+            //  6. ФУНКЦИИ ДЛЯ СПИСКА ПРЕПАРАТОВ
+            // ============================================================
+            function renderDrugList() {
+                const search = searchDrug.value.toLowerCase().trim();
+                const cls = filterClass.value;
+
+                let drugIds = Object.keys(drugDatabase);
+                if (cls) {
+                    drugIds = drugIds.filter(id => drugDatabase[id].class === cls);
+                }
+                if (search) {
+                    drugIds = drugIds.filter(id => drugDatabase[id].name.toLowerCase().includes(search));
+                }
+
+                drugIds.sort((a, b) => drugDatabase[a].name.localeCompare(drugDatabase[b].name));
+
+                if (drugIds.length === 0) {
+                    drugGridContainer.innerHTML =
+                        `<div style="grid-column:1/-1; text-align:center; color:#6a8fa8; padding:40px 0;">🔍 Ничего не найдено</div>`;
+                    listStats.textContent = 'Показано 0 из 0';
+                    return;
+                }
+
+                let html = '';
+                for (const id of drugIds) {
+                    const d = drugDatabase[id];
+                    const badge = d.class || 'Другие';
+                    html += `
+                            <div class="drug-card">
+                                <div class="name">${d.name}</div>
+                                <div class="class">${badge}</div>
+                                <div class="desc">${d.reason.length > 110 ? d.reason.slice(0,110)+'…' : d.reason}</div>
+                                <div class="badge-group">
+                                    <span class="badge">💊 ${d.adultCourse || '—'}</span>
+                                    ${d.childDailyPerKg ? `<span class="badge">🧒 ${d.childDailyPerKg} мг/кг</span>` : ''}
+                                    ${d.minAge ? `<span class="badge">⛔ с ${d.minAge} лет</span>` : ''}
+                                </div>
+                            </div>
+                        `;
+                }
+
+                drugGridContainer.innerHTML = html;
+                const total = Object.keys(drugDatabase).length;
+                listStats.textContent = `Показано ${drugIds.length} из ${total}`;
+            }
+
+            // ============================================================
+            //  7. ОБРАБОТЧИКИ СОБЫТИЙ
+            // ============================================================
+            diseaseSelect.addEventListener('change', function() {
+                btnStep1.disabled = !this.value;
+            });
+
+            drugSelect.addEventListener('change', function() {
+                btnStep2.disabled = !this.value;
+            });
+
+            btnStep1.addEventListener('click', goToStep2);
+            btnStep2.addEventListener('click', goToStep3);
+            btnGetResult.addEventListener('click', getRecommendations);
+            btnBack2.addEventListener('click', goBackToStep1);
+            btnBack3.addEventListener('click', goBackToStep2);
+
+            searchDrug.addEventListener('input', renderDrugList);
+            filterClass.addEventListener('change', renderDrugList);
+
+            // ============================================================
+            //  8. ИНИЦИАЛИЗАЦИЯ
+            // ============================================================
+            populateDiseases();
+            showStep(1);
+            btnStep1.disabled = true;
+            btnStep2.disabled = true;
+            drugSelect.disabled = true;
+
+            aboutCount.textContent = Object.keys(drugDatabase).length;
+            renderDrugList();
+
+            console.log('💊 Антибот + (исправленная версия) загружен. База содержит', Object.keys(drugDatabase).length,
+                'препаратов.');
+        })();
+    </script>
+</body>
+</html>
